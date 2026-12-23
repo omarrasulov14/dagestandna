@@ -1,16 +1,35 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<!-- Кодировка: без неё русские буквы могут превратиться в кракозябры -->
-<meta charset="UTF-8">
-<!-- Чтобы страница нормально выглядела на телефоне -->
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Текст на вкладке браузера и в поиске -->
-<title>Dagestan DNA</title>
-</head>
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="index,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="Интерактивное древо G-M406. Ветви, даты и места происхождения образцов проекта.">
+<title>G-M406 · Атлас отцовских линий</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/skin.css"><meta name="color-scheme" content="light"><link rel="stylesheet" href="assets/ordering.css"></head>
 <body>
-<!-- Всё, что видит посетитель, пишется внутри body -->
-<h1>Dagestan DNA</h1>
-<p>Сайт работает.</p>
-</body>
-</html>
+<header><button class="logo" data-reset aria-label="К началу древа"><svg viewBox="0 0 42 46" width="38" height="43" fill="none" stroke="#70dbc4" stroke-width="2.7" stroke-linecap="round"><path d="M9 3c0 20 24 20 24 40M33 3C33 23 9 23 9 43"/><path d="M10 7h22M13 13h16M14 32h14M10 38h22" stroke-width="2"/><circle cx="21" cy="23" r="3" fill="#e1fff0" stroke="none"/></svg><span>G-M406<small>АТЛАС Y-ДНК</small></span></button>
+<nav id="nav"></nav><div class="top-end"><span class="version">Y-ДНК · 2026</span><button class="icon" data-help title="Методика и источники" aria-label="Методика и источники">?</button></div></header>
+<section class="bar" id="bar"><div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" autocomplete="off" placeholder="Село, страна или SNP" aria-label="Поиск"><kbd>/</kbd></div><div class="filters" id="filters"></div><select id="branch" aria-label="Фильтр по ветви"></select><button data-reset class="reset">Сбросить</button></section>
+<div id="trail"></div>
+<main id="main"></main>
+<dialog id="modal"><div class="dhead"><h2 id="modalTitle"></h2><button class="icon" data-close aria-label="Закрыть">×</button></div><div id="body"></div></dialog>
+<div id="hint" hidden></div><div id="toast" role="status" hidden></div>
+<script src="assets/tree-data.js"></script>
+<script src="assets/samples.js"></script>
+<script src="assets/regions.js"></script>
+<script src="assets/earth.js"></script>
+<script src="assets/ordering.js"></script>
+<script src="assets/bootstrap.js"></script>
+<script src="assets/base.js"></script>
+<script src="assets/jspdf.js"></script>
+<script src="assets/fonts.js"></script>
+<script src="assets/layout.js"></script>
+<script src="assets/columns.js"></script>
+<script src="assets/tree.js"></script>
+<script src="assets/controls.js"></script>
+<script src="assets/map.js"></script>
+<script src="assets/print.js"></script>
+<script src="assets/snapshot.js"></script>
+<script src="assets/app.js"></script>
+</body></html>
