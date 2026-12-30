@@ -1,14 +1,14 @@
 /* Direct vector writer for the restricted SVG vocabulary in layout.js/tree.js.
    All distances are page coordinates, no bitmap copy of the diagram. */
-function diagramPDF(visible=false){
- const p=snapPlan(visible),scene=currentScene;
+function diagramPDF(visible=false,shot=buildShot(currentShot(),liveView(),visible)){
+ const p=snapPlan(visible,shot),scene=shot.scene;
  const factor=Math.min(1,14200/Math.max(p.W,p.H)),w=p.W*factor,h=p.H*factor;
  const doc=new jspdf.jsPDF({orientation:w>=h?'l':'p',unit:'pt',format:[w,h],compress:true,putOnlyUsedFonts:true,floatPrecision:5});
  for(const b of [false,true]){
   const face=b?'bold':'normal',f='DejaVuSans-'+face+'.ttf';
   doc.addFileToVFS(f,DNAFonts[face]);doc.addFont(f,'DNA',face)
  }
- doc.setProperties({title:D.cfg.title+' / '+branch,subject:'Y-DNA',creator:'Dagestan DNA'});
+ doc.setProperties({title:shot.top,subject:'Y-DNA',creator:'Dagestan DNA'});
  const dec=s=>s.replace(/&(lt|gt|amp|quot|#39);/g,(_,m)=>({lt:'<',gt:'>',amp:'&',quot:'"','#39':"'"})[m]);
  function drawText(s,x,y,size,c,bold,anchor,max){
   if(!s)return;doc.setTextColor(c);doc.setFont('DNA',bold?'bold':'normal');doc.setFontSize(size*factor);
@@ -56,18 +56,9 @@ function diagramPDF(visible=false){
   }
   doc.restoreGraphicsState()
  }
- drawText(D.cfg.title+'    /    '+branch+'    ·    '+active.length+' из '+R.length,14,26,18,vt.ink,true,'start',p.W-28);
- drawText((vertical?(classic?'Классический вид':'Вертикальное древо'):'Горизонтальное древо')+'   ·   FTDNA / ftdnastat · CC BY 4.0'+(folded.size?'   ·   Свёрнуто ветвей: '+folded.size:''),14,48,12,vt.muted,false,'start',p.W-28);
+ drawText(shot.top,14,26,18,vt.ink,true,'start',p.W-28);
+ drawText(shot.detail,14,48,12,vt.muted,false,'start',p.W-28);
  if(scene.H0)paint(scene.axis,p.x,68,p.w,scene.H0);
  paint(scene.body,p.x,68+scene.H0,p.w,p.h);
  return doc.output('arraybuffer')
-}
-async function pdfShot(kind){
- const box=$('snapState');box.textContent='Создаю векторный PDF…';
- await new Promise(f=>requestAnimationFrame(f));
- try{
-  const bytes=diagramPDF(kind==='fragment');
-  saveShot(new Blob([bytes],{type:'application/pdf'}),D.cfg.id+'_'+branch+'_'+(vertical?(classic?'classic':'vertical'):'horizontal')+'_'+kind+'.pdf');
-  box.textContent='PDF готов. Файл передан браузеру для сохранения.'
- }catch(err){console.error(err);box.textContent='Не удалось создать PDF. Попробуйте выбрать меньшую ветвь.'}
 }

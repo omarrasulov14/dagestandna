@@ -1,11 +1,11 @@
 /* The layout distinguishes terminal samples, collapsed branches and published counters. */
 let classic=false,folded=new Set(),showPublic=false;
-function assemble(){
- const ids=new Set(active.map(r=>r.j)),kept=new Set(active.flatMap(r=>r.path)),order=[],levels=[],edges=[];
+function assemble(rowsIn=active,startNode=branch,closed=folded,refs=true){
+ const ids=new Set(rowsIn.map(r=>r.j)),kept=new Set(rowsIn.flatMap(r=>r.path)),order=[],levels=[],edges=[];
  function sub(h){
-  const u=N[h],start=order.length,locked=folded.has(h),direct=u.ids.filter(j=>ids.has(j)).map(j=>B.get(j)).sort((x,y)=>(x.position||1e9)-(y.position||1e9));
+  const u=N[h],start=order.length,locked=closed.has(h),direct=u.ids.filter(j=>ids.has(j)).map(j=>B.get(j)).sort((x,y)=>(x.position||1e9)-(y.position||1e9));
   const children=locked?[]:u.ch.filter(c=>kept.has(c)).map(sub),rows=locked?[]:[...direct],pts=children.map(c=>[c.h,c.mid,0]);
-  const count=locked?active.filter(r=>r.path.includes(h)).length:direct.length+children.reduce((s,c)=>s+c.count,0);
+  const count=locked?rowsIn.filter(r=>r.path.includes(h)).length:direct.length+children.reduce((s,c)=>s+c.count,0);
   if(locked){
     rows.push({summary:true,h,j:0,locked,total:count,n:'Свёрнуто · '+count,test:'Раскрыть',f2:h,l:'',fl:'xx'});
   }
@@ -15,11 +15,11 @@ function assemble(){
   for(let[k,y,j]of pts)edges.push([h,y,k,y,j]);
   const v={h,mid,lo,hi,rows,children,count,start,locked};levels.push(v);return v
  }
- let rootNode=kept.has(branch)||active.length?sub(branch):null;
- return {rootNode,order,levels,edges}
+ let rootNode=kept.has(startNode)||rowsIn.length?sub(startNode):null;
+ return {rootNode,order,levels,edges,startNode,closed}
 }
-function toggleMark(h,x,y,sz=22){
- let z=vt,n=N[h],shut=folded.has(h);
+function toggleMark(h,x,y,sz=22,closed=folded){
+ let z=vt,n=N[h],shut=closed.has(h);
  return z.action('fold',h,h,z.rect(x,y,sz,sz,shut?n.color:'#fff',sz*.29,n.color,1,'plate')+z.text(x+sz/2,y+sz*.74,shut?'+':'−',sz*.77,shut?'#fff':n.dark,1,'middle'),(shut?'Раскрыть ':'Свернуть ')+h,'fold')
 }
 function summaryRow(r,x,y,w,height,slim=false){
@@ -44,7 +44,7 @@ function classicTree(A,v){
  function draw(a,x,y){
   let h=a.h,n=N[h],left=x-cw/2;
   let b=z.rect(left,y,cw,44,n.light,5,n.color,1.3,'plate')+z.text(x,y+17,h,14,n.dark,1,'middle',131)+z.text(x,y+34,age(h)+' · '+a.count+' тест.'+(a.skip?' · +'+a.skip:''),11,n.dark,0,'middle',135);
-  cards+=z.node(h,b)+toggleMark(h,left+4,y+11)+z.action('info',h,h,z.rect(left+162,y+11,21,21,'#fff',10,n.color)+z.text(left+172.5,y+26,'i',14,n.dark,1,'middle'),'О ветви '+h);
+  cards+=z.node(h,b)+toggleMark(h,left+4,y+11,22,A.closed)+z.action('info',h,h,z.rect(left+162,y+11,21,21,'#fff',10,n.color)+z.text(left+172.5,y+26,'i',14,n.dark,1,'middle'),'О ветви '+h);
   H=Math.max(H,y+60);let cursor=x-a.w/2;
   for(let c of a.items){
    let cx=cursor+c.w/2,cy=y+step;
@@ -53,11 +53,11 @@ function classicTree(A,v){
    else for(const r of c.people){
     if(r.summary)cards+=summaryRow(r,cursor,cy,cw,40,true);
     else{
-     let b=z.rect(cursor,cy,cw,53,'#fff',4,'#cbded8',1,'rowfill')+z.rect(cursor,cy,3,53,n.color,1)+z.icon(r,cursor+7,cy+7);
-     b+=z.text(cursor+37,cy+15,iname(r)+z.mark(r),12,z.ink,1,'start',146)+z.text(cursor+37,cy+30,r.h,11,n.dark,r.big,'start',146)+z.text(cursor+9,cy+45,r.l||'—',11,z.muted,0,'start',171);
+     let b=z.rect(cursor,cy,cw,70,'#fff',4,'#cbded8',1,'rowfill')+z.rect(cursor,cy,3,70,n.color,1)+z.icon(r,cursor+7,cy+7);
+     b+=z.text(cursor+37,cy+15,iname(r)+z.mark(r),12,z.ink,1,'start',146)+z.text(cursor+37,cy+30,r.h,11,n.dark,r.big,'start',146)+z.text(cursor+9,cy+46,[r.clan,r.soc].filter(Boolean).join(' · ')||'—',11,z.muted,0,'start',171)+villageRow(r,cursor+9,cy+62,171,11.5);
      cards+=z.action('person',r.j,r.h,b,z.desc(r),'person')
     }
-    cy+=r.summary?44:57;H=Math.max(H,cy+13)
+    cy+=r.summary?44:74;H=Math.max(H,cy+13)
    }
    cursor+=c.w+gap
   }

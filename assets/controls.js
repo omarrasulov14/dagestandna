@@ -65,7 +65,7 @@ function toolbarView(){
  <div class="v3line"><button class="goBack" data-parentnode title="${e(N[branch].p||'Корень древа')}" ${branch===base?'disabled':''}>← Назад</button>
  <div class="seg">${btn('dir','h',svg(icons.tree)+'<span>Горизонтально</span>',!vertical?'on':'')}${btn('dir','v',svg(icons.vertical)+'<span>Вертикально</span>',vertical?'on':'')}</div>
  ${vertical?'<div class="seg design">'+btn('skin','cards','Карточки',!classic?'on':'')+btn('skin','classic','Классический',classic?'on':'')+'</div>':''}
- <div class="spacer"></div>${btn('capture','',svg('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0')+'Снимок · PDF','shotBtn primary')}</div>
+ <div class="spacer"></div>${btn('capture','',svg('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0')+'Снимок','shotBtn primary')}</div>
  <div class="v3line"><div class="zoom">${btn('zoom','-','−')}${btn('zoom','0',Math.round(100*zoom)+' %')}${btn('zoom','+','+')}</div>${tools}<span class="gestureNote">${sc} · масштаб двумя пальцами</span></div></div>`.replace('data-dir="h"','data-dir="h" aria-label="Горизонтально"').replace('data-dir="v"','data-dir="v" aria-label="Вертикально"')
 }
 document.addEventListener('click',ev=>{

@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),main=$('main'),dlg=$('modal'),q=$('q'),N=D
 const e=t=>String(t??'').replace(/[<>"'&]/g,k=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[k]));
 const number=x=>x==null?'—':Number(x).toLocaleString('ru-RU').replace(/^(\d)(\d{3})$/,'$1 $2');
 const sorted=(a,b)=>a.localeCompare(b,'ru',{numeric:true}),uniq=x=>[...new Set(x)],group=(list,f)=>{let o=new Map;for(let r of list){let k=f(r);if(!o.has(k))o.set(k,[]);o.get(k).push(r)}return Array.from(o).sort((a,b)=>b[1].length-a[1].length||sorted(a[0],b[0]))};
-const norm=x=>String(x).toLowerCase().replace(/[Ӏӏіi1|]/g,'1').replace(/ё/g,'е').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s—–‑_\-.,'’→/()№]+/g,' ').trim();
+const norm=x=>GeoPicker.fold(x).toLowerCase().replace(/ё/g,'е').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s—–‑_\-.,'’→/()№]+/g,' ').trim();
 const link=(url,txt)=>/^https?:\/\//i.test(url)?`<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(txt)}</a>`:'';
 const tr=(a,b,c)=>`<button class="${c||''}" ${a}>${b}</button>`, btn=(act,arg,label,cls='')=>tr(`data-${act}="${e(arg)}"`,label,cls);
 const svg=(d,w=19)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -13,7 +13,7 @@ const seq=h=>{let a=[];while(h&&N[h]){a.unshift(h);h=N[h].p}return a},lca=(a,b)=
 const age=h=>N[h]?.age==null?'Без даты':number(N[h].age)+' '+years(N[h].age),date=y=>y==null?'Нет даты':number(Math.abs(y))+(y<0?' г. до н. э.':' г. н. э.'),interval=h=>N[h].int.map(date).join(' — ')||'Нет интервала';
 const members=h=>R.filter(r=>r.path.includes(h)),hbtn=(h,label=h)=>`<button data-node="${h}" class="chip" style="color:${N[h].dark};background:${N[h].light}">${e(label)}</button>`,hinfo=h=>btn('info',h,'О ветви','quiet');
 let tab='tree',branch=N[root].cnt?root:base,mode='all',vertical=false,zoom=1,selected=0,highlight='',filterClick=true,query='',active=R,showAllV=false,treeCols=3,topic='all',scope='subset',originMode=false,worldMode=false;
-function sheet(t,s){dlg.classList.remove('record');$('modalTitle').textContent=t;$('body').innerHTML=s;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;hideTip()}
+function sheet(t,s){dlg.classList.remove('villageDrawer');dlg.classList.remove('record');$('modalTitle').textContent=t;$('body').innerHTML=s;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;hideTip()}
 function closeSheet(){if(dlg.open)dlg.close()}
 function toast(t){$('toast').hidden=false;$('toast').textContent=t;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,3200)}
 function hideTip(){$('hint').hidden=true}

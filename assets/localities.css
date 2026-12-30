@@ -1,0 +1,248 @@
+/* Dagestan DNA. Village and society filters share the same controls. */
+header{background:#0b382c;gap:24px;padding-inline:clamp(14px,2.1vw,38px)}
+header .logo{display:flex;align-items:center;text-align:left;gap:12px}
+
+header .logo span{white-space:nowrap;letter-spacing:-.4px;font-weight:720;font-size:21px}
+header .logo small{font-weight:550;display:block;font-size:10px;letter-spacing:.15em;margin-top:5px;color:#c5e1cd}
+#bar{display:grid;grid-template-columns:minmax(155px,1fr) minmax(162px,1.05fr) minmax(162px,1.05fr) minmax(142px,.83fr) auto;gap:10px;overflow:visible;position:relative;z-index:11;background:#fff;padding:12px var(--pad)}
+#bar[hidden],.geoWrap [hidden],#bar #filters:empty{display:none!important}
+#bar .search,#bar select#branch,#bar .geoWrap{width:100%;max-width:none;min-width:0;margin:0}
+#bar #branch,#bar .search input,.geoWrap input{box-sizing:border-box;font:inherit;font-size:14px;color:#163f34;line-height:20px;min-width:0;height:45px;padding-block:0;border:1px solid #cfddd6;border-radius:10px;background-color:#f8faf9}
+#bar input::placeholder{color:#536960;opacity:1}
+#bar .geoWrap{display:flex;align-items:center;position:relative}
+.geoWrap>svg{position:absolute;left:13px;width:18px;height:18px;color:#467666;pointer-events:none}
+#bar .geoWrap input{width:100%;padding-inline:39px 29px}
+#bar .geoWrap input::-webkit-search-cancel-button{display:none}
+#bar input:focus,#bar select:focus{outline:2px solid #a1ceb9;outline-offset:1px}
+#bar .geoWrap.picked input{background:#e8f6ed;border-color:#76aa8e;color:#15462f;font-weight:600}
+.geoWrap .clearGeo{position:absolute;right:5px;display:grid;place-items:center;width:26px;height:31px;min-height:0;border:0;background:transparent;padding:0;font-size:21px;color:#295b48}
+.geoWrap:not(.picked):after{position:absolute;content:'';right:15px;top:calc(50% - 5px);height:6px;width:6px;border:solid #537265;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.geoList{position:absolute;top:calc(100% + 6px);left:0;min-width:100%;width:min(310px,80vw);border:1px solid #d6e5dc;box-shadow:0 12px 35px #0e33272b;border-radius:13px;background:#fff;padding:6px;max-height:min(350px,48dvh);overflow-y:auto;overscroll-behavior:contain;z-index:15}
+.geoList .geoOption{border:none;display:flex;align-items:center;justify-content:space-between;width:100%;border-radius:8px;font-size:15px;line-height:1.35;min-height:42px;padding:8px 11px;text-align:left;color:#18382d;background:white}
+.geoOption span{font-weight:600}
+.geoOption small,.geoSub{font-size:13px;line-height:1.4;font-weight:400;color:#536d61;display:block;margin-top:2px}
+.geoOption b{border-radius:7px;min-width:26px;font-size:13px;color:#245a41;padding:3px 6px;background:#ecf4ec;text-align:center}
+.geoList .geoOption:hover,.geoList .geoOption.hovered,.geoList .geoOption[aria-selected="true"]{background:#e9f4ed}
+.geoList p{font-size:14px;margin:9px;color:#546a5f}
+#trail .count{color:#15583a}
+#trail .access{font-size:13px}
+#bar .reset{padding:9px;color:#145539}
+#trail .overview{display:flex;align-items:center;gap:17px;font-size:13px;color:#466057}
+#trail .overview b{font-size:15px;color:#153f30}
+#trail .overview span{flex:none}
+.geoCard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.geoCard>div{border:1px solid #d7e5df;border-radius:12px;padding:13px 15px;overflow-wrap:anywhere}
+.geoCard small{display:block;color:#507163;font-size:13px;margin-bottom:4px}
+.geoCard b{font-size:17px}
+.geoCard p{margin:2px 0 0;color:#486b5b}
+#trail .crumbs{font-size:14px}
+#trail .crumbs .here{font-weight:710;color:#144633}
+#trail .count{font-size:14px}
+#bar .search svg{width:18px;height:18px}
+#bar .reset:hover{background:#eff6f0}
+body .treebar{padding-top:10px;padding-bottom:10px}
+body .treebar button{font-size:14px}
+body .flag{border-radius:50%;overflow:hidden}
+body .colorbar{overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+body .colorbar button{flex:none}
+body .colorbar span{margin-left:auto}
+@media(min-width:1051px){#bar.privateBar{grid-template-columns:1fr .95fr .95fr .86fr auto auto}#bar.privateBar .filters small{display:none}}
+@media(max-width:1050px){
+ #bar.privateBar{grid-template-columns:1fr 1fr auto}
+ #bar.privateBar .search{grid-column:span 2}
+ #bar.privateBar .filters{grid-area:3/1/4/-1}
+ #bar.privateBar .geoWrap{grid-row:2}
+ #bar.privateBar #branch{grid-row:2}
+ #bar.privateBar .reset{grid-area:1/3/2/4}
+ header .logo span{font-size:18px}
+ header .logo small{font-size:9px}
+ 
+ #trail .overview{display:none}
+ #bar{gap:7px}
+}
+@media(max-width:865px){
+ #bar{grid-template-columns:1fr 1fr auto;padding:9px 13px}
+ #bar .geoWrap{grid-row:2}
+ #bar #branch{grid-area:1/2/2/3}
+ #bar .reset{grid-area:1/3/2/4}
+ #bar.privateBar .search{grid-column:1/2}
+ #bar.privateBar #branch{grid-area:1/2/2/3}
+ #bar .geoWrap:nth-of-type(3){grid-column:2/4}
+ #geo-s .geoList{right:0;left:auto}
+ #bar .geoWrap .geoList{min-width:100%;width:min(295px,83vw)}
+ #bar.privateBar .filters{margin:0;display:flex;gap:5px;justify-content:center}
+ #bar.privateBar .filters button{min-height:28px;padding-block:4px}
+ #bar .search input,#bar .geoWrap input,#bar select#branch{height:39px;font-size:14px}
+ #bar .search kbd{display:none}
+ #bar .search input{padding-right:7px}
+}
+@media(max-width:610px){
+ #bar,#bar.privateBar{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 35px;padding:8px 10px 9px;gap:7px}
+ #bar .reset{font-size:0;padding:0;min-height:35px;display:grid;place-items:center;border:1px solid #dbe5e1}
+ #bar .reset:before{content:'↺';font-size:21px;line-height:1.2}
+ #bar select#branch{padding-left:7px;padding-right:24px}
+ #bar .geoWrap input,#bar .search input,#bar select#branch{font-size:16px;letter-spacing:-.3px}
+ #bar .geoWrap input,#bar .search input{padding-left:30px}
+ #bar .geoWrap svg,#bar .search svg{left:9px;width:16px}
+ .geoWrap:not(.picked):after{right:12px}
+ #bar .geoWrap input{padding-right:22px}
+ #trail{min-height:40px;padding:4px 10px;gap:7px}
+ #trail .crumbs button:not(:last-child){display:none}
+ #trail .count{font-size:13px}
+ header .logo{gap:9px}header .logo span{font-size:17px}
+ 
+ body header{padding:8px 12px 0;gap:0}
+ .geoCard>div{padding:10px}.geoCard b{font-size:15px}
+ body .treebar{padding-block:7px;gap:7px}
+ body .treebar button{font-size:13px}
+}
+
+@media(max-width:610px){#bar button.reset{width:35px;min-width:35px;justify-self:stretch;margin:0}#bar .search input{padding-left:29px;font-size:16px}}
+
+/* Only the round emblem appears in the header. The official lettering follows it. */
+header .logo .ddSeal{display:block;flex:0 0 auto;box-sizing:border-box;width:49px;height:49px;border-radius:50%;background:#02272c url("dagestan-dna.png") 50.4% 16.4% / 134.2% auto no-repeat;box-shadow:0 0 0 1px #e5e8c84d}
+@media(max-width:1050px){header .logo .ddSeal{width:39px;height:39px}}
+@media(max-width:610px){header .logo .ddSeal{width:36px;height:36px}}
+
+.families{margin:14px 0}.families summary{font-weight:650;color:#135842;cursor:pointer;padding:9px 0}.families .line{max-height:210px;overflow:auto;align-content:flex-start}.families .chip{margin:2px 0}
+@media(max-width:610px){#bar .search input::placeholder{font-size:13px;letter-spacing:-.25px}}
+
+header .logo .accentDNA{font-weight:760;color:#6ce4d0}
+header .logo .ddSeal{width:55px;height:55px;box-shadow:0 0 0 1px #e4d8b8}
+@media(max-width:900px){header .logo .ddSeal{width:44px;height:44px}}
+@media(max-width:610px){header .logo .ddSeal{width:37px;height:37px}}
+.capturePanel{font-size:15px;line-height:1.45;color:#16382d}
+.shotMeta{margin:4px 0 18px;font-size:15px}
+.shotControls,#shotLinks{display:flex;align-items:stretch;gap:6px;margin:9px 0}
+.shotControls{background:#edf4f0;border-radius:12px;padding:4px}
+#modal .shotControls button{flex:1;justify-content:center;text-align:center;min-height:42px;padding:7px;line-height:1.25;color:#254d40;background:transparent;white-space:normal;border:1px solid transparent}
+#modal .shotControls button.picked{background:white;border-color:#accdbf;color:#104736;box-shadow:0 1px 2px #11392216;font-weight:700}
+#modal #shotLinks{flex-wrap:wrap}
+#modal #shotLinks a,#modal #shotLinks button{display:inline-flex;text-decoration:none;min-height:46px;font-weight:600;align-items:center;justify-content:center;padding:11px 16px;font-size:15px;border:1px solid #aacabc;border-radius:10px;flex:auto;background:white;color:#16543d}
+#modal #shotLinks a.shotMain{background:#07553c;border-color:#07553c;color:white}
+#modal #shotLinks a:hover{filter:brightness(.93)}
+#snapState{font-size:14px;color:#245841;margin:16px 0 10px}
+#shotPreview img{border:1px solid #d6e5df;max-width:100%;display:block;max-height:160px;margin:10px auto;object-fit:contain;user-select:auto;-webkit-touch-callout:default}
+.shotNote{font-size:14px;line-height:1.5;color:#465c52;margin:14px 0 5px}
+@media(max-width:480px){#modal #shotLinks a,#modal #shotLinks button{padding:9px 12px;font-size:14px}#modal .shotControls button{font-size:13px}}
+
+#trail .overview{gap:9px}#trail .overview button{font-weight:500;gap:6px}
+.geoDirectory .dirFilters,.geoLinks{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:15px 0}
+.dirFilters input{margin-left:auto;max-width:100%;min-width:245px}
+#geoItems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,276px),1fr));gap:10px}
+#geoItems .geoItem{padding:14px 15px;justify-content:space-between;text-align:left;white-space:normal;gap:8px;min-height:84px;border-radius:12px;line-height:1.28}
+.geoItem .placeText{font-size:16px;font-weight:650;overflow-wrap:anywhere}
+.geoItem small{font-weight:400;margin:3px 0 0;font-size:13px}
+.geoItem>b{font-size:15px;background:#e6f4eb;color:#126141;padding:5px 10px;border-radius:7px}
+.geoCounters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.geoCounters div{border-radius:11px;padding:12px;background:#edf6f1;color:#38584c;font-size:13px}
+.geoCounters b{display:block;font-size:22px;color:#0b4531}
+.gsummary{margin-bottom:13px}.geoLinks .chip{color:#154635;border:1px solid #c0dace;white-space:normal}
+@media(max-width:1180px){header .version{display:none}header{gap:13px}header nav button{padding-inline:10px}}
+@media(max-width:610px){header nav{display:flex;justify-content:space-between;gap:0}header nav button{font-size:13px;padding:0 6px}header nav button svg{display:none}#geoItems{gap:7px}.dirFilters input{width:100%;margin-left:0}.geoCounters div{padding:8px;font-size:12px}}
+@media(max-width:385px){header nav button{padding:0 3px;font-size:12px}}
+
+/* Snapshot controls are available even when the tree is not on screen. */
+#modal .capturePanel [hidden]{display:none!important}
+#modal .capturePanel{padding-top:2px;min-width:0}
+#modal .shotMeta{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:6px 0 12px;overflow-wrap:anywhere}
+#modal .shotMeta b{font-size:17px;color:#0a4d39}
+#modal .shotMeta span{font-size:13px;color:#456359}
+#modal .shotControls{gap:4px;margin:6px 0}
+#modal .shotControls button{min-width:0;min-height:38px;overflow-wrap:anywhere}
+#modal .shotControls button.picked{background:#fff;color:#064432;border:1px solid #a7c7b9}
+#modal #snapState{margin-top:12px;color:#355449;font-size:14px;min-height:21px}
+#modal #shotPreview img{border-radius:8px;max-height:200px;background:white;height:auto;width:auto}
+#modal .shotMore{display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap}
+#modal .shotMore button{font-size:14px;color:#0e5844;padding:6px 10px;background:#f0f7f3;border:1px solid #d6e5dc}
+#modal .shotMore button:last-child{margin-left:auto;background:transparent;border-color:transparent}
+#modal .shotNote{margin-top:8px;font-size:13px}
+#modal .geoShot,#trail .geoShot{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#e6f4ec;color:#104e3a;font-weight:650;border:1px solid #afcfbf}
+#trail .geoShot{font-size:13px;padding:6px 11px;white-space:nowrap;flex:none}
+#modal .geoShot:hover,#trail .geoShot:hover{background:#d6ecdf}
+@media(max-width:550px){
+ #modal .shotControls button{font-size:12px;letter-spacing:-.25px;padding:7px 3px}
+ #modal .shotControls{padding:3px;gap:2px}
+ #modal .shotMeta{gap:3px;align-items:start;flex-direction:column}
+ #modal #shotLinks a,#modal #shotLinks button{min-height:42px;padding:9px 7px;font-size:13px}
+ #modal .capturePanel{max-width:100%}
+ #modal #shotPreview img{max-height:170px}
+ main.tree .treebar .v3line:first-child .shotBtn{position:sticky;right:0;min-height:38px;z-index:2}
+}
+@media print{
+ html:has(.capturePanel) body:has(dialog[open]){display:block!important;background:white!important;overflow:visible!important;margin:0!important;height:auto!important}
+ body:has(dialog[open] .capturePanel)>:not(#modal),dialog:has(.capturePanel) .dhead,dialog:has(.capturePanel) .capturePanel>:not(#shotPreview){display:none!important}
+ #modal[open]:has(.capturePanel),#modal[open] #body:has(.capturePanel),#modal[open] .capturePanel,#modal[open] #shotPreview{position:static!important;display:block!important;box-shadow:none!important;border:none!important;overflow:visible!important;max-height:none!important;height:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+ #modal:has(.capturePanel)::backdrop{display:none!important;background:transparent!important}
+ #modal[open] #shotPreview img{display:block!important;margin:auto!important;border:none!important;max-width:100%!important;max-height:94vh!important;object-fit:contain!important;width:100%!important;height:94vh!important}
+}
+
+header{gap:16px}
+header nav{min-width:0;overflow-x:auto;scrollbar-width:thin}
+header nav button{flex:none;padding-inline:12px}
+header nav button.current{background:#ffffff10}
+#geoItems .geoItem{padding:10px;background:#fff;border:1px solid #d6e5dc;display:flex;align-items:center;gap:12px;min-height:84px}
+#geoItems .geoItem:hover{border-color:#5b9c84;background:#f6faf8}
+.vilThumb{display:grid;place-items:center;flex:none;width:62px;height:62px;border-radius:9px;object-fit:cover;background:#edf5f0;color:#438368}
+.geoItem .placeText{flex:1}
+.geoItem .placeText small{display:block;color:#54685f}
+.dirTop,.dirFilters{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dirTop h1{margin:4px 0;font-size:30px}
+#dirSearch{width:min(360px,100%);height:44px}
+.dirTag{font-size:11px;color:#36785c;letter-spacing:.13em;font-weight:700}
+.dirFilters select{padding:9px 13px;border:1px solid #cadfd4;background:white;border-radius:9px;max-width:100%;font-size:14px}
+#dirCount{margin-left:auto;color:#456256;font-size:14px}
+#modal.villageDrawer{box-sizing:border-box;position:fixed;inset:0 auto 0 0;margin:0;width:min(486px,100vw);height:100vh;height:100dvh;max-height:100dvh;max-width:100%;border:0;border-radius:0 20px 20px 0;padding:0 22px 40px;overflow:auto;overscroll-behavior:contain;color:#12382d;background:white;box-shadow:6px 0 40px #06281d22;scrollbar-width:thin}
+#modal.villageDrawer::backdrop{background:#0d2f2647;backdrop-filter:none}
+#modal.villageDrawer .dhead{margin:0;padding:14px 0;border:none}
+#modal.villageDrawer h2{font-size:26px;line-height:1.18}
+.vilStory{font-size:15px;line-height:1.48}
+.vilStory figure{margin:0}
+.vilStory img,.blankPic{display:flex;object-fit:cover;width:100%;height:clamp(170px,26vh,265px);border-radius:14px;background:#edf4ef}
+.blankPic{color:#487360;align-items:center;justify-content:center;flex-direction:column;gap:9px;font-weight:600;height:156px}
+.vilStory figcaption{font-size:13px;margin:6px 0;color:#39594a}
+.vilStory figcaption small{font-size:11px;display:block;margin-top:3px;overflow-wrap:anywhere}
+.vilStory a{color:#0a6649;text-underline-offset:3px}
+.vilByline{font-size:14px;font-weight:650;color:#126447;margin-top:15px}
+.vilStory .vilText{white-space:pre-line;font-size:15px;line-height:1.55;margin:9px 0}
+.vilStory .nearInfo,.vilSources{font-size:13px;line-height:1.5;color:#466354}
+.vilSources{display:flex;gap:10px;flex-wrap:wrap}
+.vilMaps{padding:14px 15px;background:#edf6f1;margin:16px 0;border-radius:13px;color:#0d513a}
+.vilMaps strong,.vilMaps div{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:15px}
+.vilMaps div{margin-top:8px;gap:16px;font-weight:600}
+.vilMaps a{font-size:14px}
+.vilEdit{width:100%;margin-bottom:8px}
+#modal.villageDrawer .line{display:flex;flex-wrap:wrap;gap:6px}
+#modal.villageDrawer .line button{padding:8px 11px;font-size:14px}
+.vilLink{cursor:pointer;outline:none}
+.vilLink:hover text,.vilLink:focus-visible text,.geoInk:hover{text-decoration:underline;fill:#0a5840}
+.geoInk{color:#096249!important;font-weight:600;padding:2px!important}
+.resizeColumn{cursor:col-resize;touch-action:none;stroke:#80a297}
+.resizeColumn rect{stroke:none}
+.resizeColumn:hover,.resizeColumn:focus,.resizeColumn[transform]{stroke:#006343;outline:none}
+.resizeColumn:hover rect,.resizeColumn:focus rect,.resizeColumn[transform] rect{fill:#51a88322}
+.colMeter{z-index:500;pointer-events:none;position:fixed;background:#103b30;color:white;padding:7px 12px;border-radius:8px;font-size:14px;box-shadow:0 3px 14px #153d3025}
+@media(min-width:841px) and (max-width:1220px){header .version{display:none}header nav button{padding-inline:7px;font-size:14px}}
+@media(max-width:840px){header{gap:0}header nav{width:100%}header nav button{font-size:13px;padding:0 7px}#modal.villageDrawer{padding:0 16px 28px;border-radius:0}.dirFilters{gap:6px}.dirFilters select{width:calc(50% - 5px)}#dirCount{margin:0}}
+@media(max-width:610px){header nav{justify-content:flex-start;gap:1px}header nav button{padding:0 7px;font-size:13px}header nav button svg{display:none}#dirSearch{width:100%}}
+
+
+.vilStory img{cursor:zoom-in}
+.vilStory img.wholePhoto{height:auto;object-fit:contain;cursor:zoom-out}
+.vilText,.vilByline,.placeText,.geoItem .placeText small,.vilStory figcaption{overflow-wrap:anywhere}
+#geoItems .geoItem .placeText{min-width:0}
+@media(max-width:610px){
+ header #nav{gap:0;justify-content:space-between}
+ header #nav button{font-size:clamp(11.5px,3.2vw,13px);padding-inline:clamp(3px,1vw,6px)}
+ #trail{gap:5px;padding-inline:8px}
+ #trail .count{font-size:12px;padding-left:6px}
+ #trail button,#trail .geoShot{font-size:12px;padding-inline:5px}
+ #trail .crumbs .here{font-size:12px}
+ #bar input#q{font-size:13px}
+}
+
+.migArrow{font-size:18px;color:#a05919;font-weight:700}
+.migrationRow{flex-wrap:wrap;width:100%;text-align:left}
+.migrationRow small{font-size:13px;font-weight:500;line-height:1.35}
+.mapHead .moves{margin:6px 0;gap:6px;flex-wrap:wrap}
+.mapHead .moves button{font-size:12px;padding:6px 8px}

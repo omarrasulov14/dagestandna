@@ -1,6 +1,6 @@
-let earth,photo,photoMode=false,flat=false,mapZoom=1.27,lat=35,lon=26,mapView='places',mapRows=[],mapPins=[],drawMap=()=>{},mapFocus='',labels=true,connect='exact',placeMode='all',pinFilter=-1,mapPair=false,selectedGeo=0,allLinks=[],visiblePins=[],tileCache=new Map;
+let earth,photo,photoMode=false,flat=false,mapZoom=34,lat=42.4,lon=46.68,mapView='places',mapRows=[],mapPins=[],drawMap=()=>{},mapFocus='',labels=true,connect='exact',placeMode='all',pinFilter=-1,mapPair=false,selectedGeo=0,allLinks=[],visiblePins=[],tileCache=new Map;
 const RAD=Math.PI/180,clamp=(t,a,b)=>Math.max(a,Math.min(t,b)),wrap=x=>((x+180)%360+360)%360-180;
-const palette=['#64fae0','#ffd485','#adbcff','#ff9d79','#81d6ff','#f2a4ee','#cde780'],linkHue=h=>h==='G-FTG50018'?'#ffcd52':N[h]?.light||palette[0];
+const palette=['#64fae0','#ffd485','#adbcff','#ff9d79','#81d6ff','#f2a4ee','#cde780'],linkHue=h=>N[h]?.light||palette[0];
 const pointColors=['#19dcc3','#ffa84e','#84acff','#ec8ee5'];
 function createEarth(){
  const c=document.createElement('canvas'),W=c.width=innerWidth<760?3072:5400,H=c.height=W/2,t=c.getContext('2d',{willReadFrequently:true});
@@ -49,16 +49,16 @@ function net(pins){
  return out
 }
 function fly(k,z){
- if(!k)return;let p=place(k);lat=p.lat;lon=p.lon;mapZoom=z||(precision(k)===0?36:precision(k)===1?16:4.7);mapFocus=k
+ if(!k)return;let p=place(k);lat=p.lat;lon=p.lon;mapZoom=z||(precision(k)===0?128:precision(k)===1?16:4.7);mapFocus=k
 }
 function framePoints(rows){
- let ps=rows.filter(r=>r.p.length).map(r=>place(r.p[0]));mapFocus='';
- if(!ps.length||rows.length>40){lat=35;lon=26;mapZoom=1.27;return}
+ let ps=rows.flatMap(r=>r.p.map(k=>place(k)));mapFocus='';
+ if(!ps.length){lat=42.4;lon=46.68;mapZoom=34;return}
  let x=0,y=0,z=0;
  for(let p of ps){const [a,b,c]=vec(p);x+=a;y+=b;z+=c}
  lat=Math.atan2(z,Math.hypot(x,y))/RAD;lon=Math.atan2(y,x)/RAD;
  let spread=Math.max(...ps.map(p=>distance(p,{lat,lon})));
- mapZoom=spread<.00001?(ps[0].q===0?22:5):clamp(.65/spread,1,65)
+ mapZoom=spread<.00001?(ps[0].q===0?124:12):clamp((flat?.46:.71)/spread,1,165)
 }
 function globe(){
  const c=$('earth'),t=c.getContext('2d'),pointers=new Map();let w,h,pending=false,drag=false,move=0,hit=[],dz=0;
@@ -149,6 +149,7 @@ function globe(){
    let cluster=hit.find(p=>Math.hypot(p.x-x,p.y-y)<(mapZoom<3?26:21));
    if(!cluster){cluster={x,y,items:[]};hit.push(cluster)}cluster.items.push(a)
   }
+  traceMigrations(t,project);
   for(let a of hit){
    const {x,y,items}=a,nn=uniq(items.map(i=>i.r.j)).length,rr=a.rr=nn>1?Math.min(18,9+Math.log(nn)*1.7):6,cc=pointColors[items[0].q];
    t.beginPath();t.arc(x,y,rr+3.3,0,7);t.fillStyle=cc+'44';t.fill();
