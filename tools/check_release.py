@@ -2,6 +2,24 @@
 """Check this distribution before uploading. Python 3.10+ and the standard library only."""
 import argparse, re
 
+def valid_geo_code(label):
+    if not isinstance(label,str) or not re.fullmatch(r'(?:v\d{1,3}(?:[>,]v\d{1,3}){0,6})?/!?(?:s\d{1,3}(?:,s\d{1,3}){0,5})?/(?:dag|az|ru|xx)',label):return False
+    v,s,_=label.split('/');s=s.lstrip('!')
+    return all(1<=int(x[1:])<=174 and x!='v120' for x in re.split('[>,]',v) if x) and all(1<=int(x[1:])<=999 for x in s.split(',') if x)
+def valid_markers(arr):
+    return type(arr)==list and len(arr) in (0,102) and all(type(v)==str and (not v or re.fullmatch(r'[0-9]{1,3}(?:-[0-9]{1,3}){0,11}',v)) for v in arr)
+def valid_config(p):
+    ss=p.get('societies',{});vs=p.get('villageSoc',{})
+    if not (type(ss)==type(vs)==dict):return False
+    for k,item in ss.items():
+        if not (re.fullmatch(r's[1-9][0-9]{0,2}',k) and type(item)==dict and set(item)=={'ru','av','color'} and type(item['color'])==str and re.fullmatch(r'#[a-fA-F0-9]{6}',item['color'])):return False
+        for word in (item['ru'],item['av']):
+            if type(word)!=str or not re.fullmatch(r"[A-Za-zА-Яа-яЁёӀӏІі()’' .,\-]{1,90}",word) or not word.strip():return False
+    for k,a in vs.items():
+        if type(a)!=list or not all(type(x)==str for x in a) or not re.fullmatch('v[1-9][0-9]{0,2}',k) or not valid_geo_code(k+'/'+','.join(a)+'/dag'):return False
+    return True
+
+
 def valid_surname(s):
     return isinstance(s,str) and 2 <= len(s) <= 56 and re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿĀ-žА-Яа-яЁёӀӏ]+(?:[-'’][A-Za-zÀ-ÖØ-öø-ÿĀ-žА-Яа-яЁёӀӏ]+)*",s) is not None
 
@@ -41,37 +59,50 @@ SCRIPT = "tools/check_release.py"
 SNAPSHOT = "assets/samples.js"
 MANIFEST = {
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
-    ".gitignore": "c11a1aaa23a5924e77f28bfbeb4ff4253405794cfce7fad9d1e8496a2162ef43",
+    ".gitignore": "7e3aa47adecc33642cc3f89a59819740cfb09a6b26ceee6db63b7f9919623dff",
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "README.md": "101413ca9fb595cdf6c2874f2ab167f4f762cf7717d6b67d1fad460026f37894",
-    "assets/app.js": "7cb71bfb8a2d6b6a47fbb66ba1baceb820a25f73ddef3758c520cfe006e61a44",
+    "README.md": "29aa73a0656cfcb28538215642f199c89c6b0aed36bd4c87d6970893dc3b64ea",
+    "assets/app.js": "602897191f72bc520f0718212c53de8f074cca3c9012837b6b4381425a653ffa",
+    "assets/atlas.css": "17dbd1e7137326a7615249c2950bf3c9db155d0efe0c23f7cdeab205a09e7372",
+    "assets/atlas.js": "4687265abe8a4661b26c115454f7319fdf0d523e6e92077c2c6442b88df884ae",
     "assets/base.js": "e97ac09476d2bb8b19d54353774253876ff3a7531d19f9f3c3c14977ce639d9a",
-    "assets/bootstrap.js": "93254d32e74a5bb4715d376cd2d0e3d9e9f0836bd2f21f7bb4d86430c07b9b40",
-    "assets/columns.js": "71ce55a2b2e9c253fd06450271e366a44fab06fcdeabd0c43f7ec78af7152936",
-    "assets/controls.js": "5ed0fabc35266eab644e9e554a0402c1943ea4604789f061267e1b9d7f58e95c",
+    "assets/bootstrap.js": "abd16e571a3c0fd929ac78ea2bba612a970aa117828a73fc0bc89001f0b2e728",
+    "assets/columns.js": "95e3e35daed1c1db957ae0dd0b62399c50c10a6f8ce86ea14ca148aaeabd1e22",
+    "assets/community.js": "650c6277056df00604b121b65f7b5e185dc21563f5f9af7b40ca17628edb2325",
+    "assets/controls.js": "7437a0a791ad31fe8a367ac3ae00b63548b106286e11b42ed79bf5cc980af4f2",
     "assets/dagestan-dna.png": "a628e5dd538e7917f72ff8b12a1a0b089574fddb832c178bc3fc4d670252f692",
+    "assets/dem-data.js": "ceb11575746b4de47e9f2440ac72f30d81fc31f2efab3c91db906351e29bbaab",
     "assets/earth.js": "31e0618804e3de15687b9b8c0a1e96b3f4b974f7879b49e7f01a028c36c9e0ca",
     "assets/fonts.js": "7073526077eb3cbf2aff2447f87f9bd1ca8d52b7b2d7f8624c24870d6ddc0520",
-    "assets/gazetteer.js": "a69f144894a74ea88534621fc221a3316ca957c55d9175c30cc63c4d47778e03",
+    "assets/gazetteer.js": "277bab7a8e03b724b0f1069f3542da33fd17c9f3d99a0515871991cea5de46d6",
+    "assets/hypothesis.js": "4db76b9c2337e6188a4892419ee3355021fd5ddf425184f36c53672ec830c8dd",
     "assets/jspdf.js": "c0edb0285ba69dafe12f6c0d0c672535bf31611a25d2af6d774b6b92cc00e499",
     "assets/layout.js": "d275167d67bf02b655c1bcd3581c8ae337ee4bb239bc83a4c6ed09b1b3e1b77b",
     "assets/localities.css": "4fc48a4d8e0e65ec52b0a80eead6a7147bf30a95957be68bde729958a37d4e41",
-    "assets/localities.js": "79c4ec7e48f2263f9f4e53520c7a67b3294a551aa9817c05e7e359fb82ad4b11",
-    "assets/map.js": "5a3e8aff91cbd4499437f986cb7a2c62f78e6280bbf5f35ece6bef389130d55a",
+    "assets/localities.js": "c6fc066a8775e78483a92c3824d152444219e625aa75cc951bd07d133142dfa2",
+    "assets/map.js": "87d24e221a5eda974ea0fb93c75a8507b186bab0d62d3ff0108fcc36ea80c5b8",
+    "assets/mvt-data.js": "9ce7faa809bfd9bb8e8e281e65fb7cddf9002a07c7c080a2b5910a37421843a0",
     "assets/ordering.css": "fd5dedf49071b10a94cbc64adb70b23ff9f25df940087f8d9596e86a57e87f31",
     "assets/ordering.js": "c60dc2b313f6f8fc59eace813a3afc79576de9884d496f7c47930d60e26b29b8",
     "assets/print.js": "3eb3d5d5e2aa290ffe8b1ee2963d3f8da04a6b4abb11512a4e02535bfdf972b8",
+    "assets/project.js": "641e1a0e4e2a764a57a8ff6abd24fbd1b2a37662dd49c1215c220544e32e3338",
+    "assets/refstat.js": "82a483f9ac0a0733db06b02b0aa7e2a472a9ef85a092e525f4d762c1e1ad86aa",
     "assets/regions.js": "b31bfc9283c2424695fb9883c70ad8f50d6f4fe50d14789d27934f26538a6b8b",
+    "assets/relief.js": "112e5aea462cfa71ddebd73afc782f54a1aaebc1a55a8d5e7e16f629ebf2af02",
     "assets/skin.css": "4bbbf24079c3f5c53dcd66dfc37a670d912329296ea5925d2b680e0892e3f230",
     "assets/snapshot.js": "d56e3443897a5ef9cd0eaddc08af7e4d7385af4704007a713ff24221a814fc4f",
+    "assets/startup.js": "73601be9300929d91adba164d1107a42a112106cf955eba7a68074d642b2f9f7",
+    "assets/str.js": "a33b04b63083c58781eb9f21933ec11d8f2df99f5fab43988ac9f378e055a78b",
+    "assets/studio.css": "d2a913cebd974815391f92b21290ca6fc0dd0d513cd5c898f1e72f0009dff47c",
     "assets/style.css": "e643c7c31a8469dc569640e3a50249f3b2ed3dac4390b735767527fbffe6b150",
+    "assets/terrain.js": "a30f91b97fb8b810e5aa63fe31830d44708f72d251615ab7aa56fa82cd7e2e8c",
     "assets/tree-data.js": "31e60be97dc39e7ade93bac5a65e4adeb8476dbbba913fa26de5b8443c5464f0",
-    "assets/tree.js": "e6a4a2314b9e63c1d5dade8041049a4b219fec0859c5c32a18c406eff969a87d",
-    "index.html": "2bb4551193fc5ad33419d7af3e77ba85dd25c3abaedd11b4aa65924fb6956a36",
+    "assets/tree.js": "34c01c8decb882531be43bede37903b6cbeac5b55afcc15f04a5442927ddad25",
+    "index.html": "e1959e459353eec52d914d70c6457365623f6013cc342066ce0017def2e3e622",
     "licenses/FONT-LICENSE.txt": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93",
     "licenses/LICENSE-flags.txt": "8f1195d55a2fd315a07d812328470ca9ba2abb78c8d317ff19619d5125e00cea",
     "licenses/jspdf.LICENSE": "dc388ec35ff463288cdde3588a36fd4ed12a45deff053243b37309acc9ef583b",
-    "tools/make_html.py": "612ba751a6edce34288669a1b248ed88fb0703ed59a953afffa79936beb42b9d",
+    "tools/make_html.py": "2a70a414fe073246cf7ef552fbed200c40520e67142f874b8d316a64e6c3fc8e",
     "tools/pre-commit": "6bf82c88cd9f8741a8df6837b25e2a807c44fd5feb7d44cddbc4c988be044e95"
 }
 APPROVED_PLACES = set([
@@ -728,7 +759,7 @@ APPROVED_LABELS = set([
     "fde8892f99e800343bb5daa8ca7716dcd628aa1a9fe1d60c633f5746c72f88e8",
     "fe763ae10713f91c47fb63ac2231462cf8581c326e39d05c42e2aeb61dc322ee"
 ])
-SELF = "d7c00e408e3e59d98d8cbb19958c6844129dddb3fa3974f0269528a993a14594"
+SELF = "e2bcd17b4417ce1d730bfd6c47b0785745c47c95db46fb8a9ed1457eb9c316e9"
 
 def check(ok, detail):
     if not ok:
@@ -793,7 +824,7 @@ def run(staged):
     tree = parse(read("assets/tree-data.js"), "SNP_TREE")
     flags = parse(read("assets/regions.js"), "REGIONS")
     data = parse(read(SNAPSHOT), "SAMPLE_COUNTS")
-    check(type(data) is dict and set(data) == {"groups", "places", "villages"}, "Лишние поля в сводке.")
+    check(type(data) is dict and set(data) == {"groups", "places", "villages", "societies", "villageSoc"} and valid_config(data), "Лишние поля в сводке.")
     cards=data['villages']
     check(type(cards)==dict and set(cards)=={'v'+str(i) for i in range(1,175) if i!=120} and all(valid_card(card) for card in cards.values()),'Неверные карточки сёл.')
     places, groups = data["places"], data["groups"]
@@ -802,11 +833,12 @@ def run(staged):
     check(set(hashed) <= APPROVED_PLACES and len(set(hashed)) == len(places), "Неизвестная или повторная географическая запись.")
     used, seen, total, main = set(), set(), 0, 0
     for row in groups:
-        check(type(row) is list and len(row) == 7, "Лишнее поле в строке.")
-        snp, flag, points, count, label, surname, clan = row
+        check(type(row) is list and len(row) == 8, "Лишнее поле в строке.")
+        snp, flag, points, count, label, surname, clan, strs = row
+        check(type(strs)==list and len(strs)==count and all(valid_markers(x) for x in strs),"Проверьте значения STR.")
         check(clan=="" or valid_clan(clan),"Недопустимый формат тухума.")
         check(surname == "" or valid_surname(surname), "Недопустимый формат фамилии.")
-        check(type(label) is str and digest(canonical(label).encode()) in APPROVED_LABELS, "Неизвестная подпись места.")
+        check(type(label) is str and (digest(canonical(label).encode()) in APPROVED_LABELS or valid_geo_code(label)), "Неизвестная подпись места.")
         check(snp in tree and flag in flags, "Неизвестный субклад или флаг.")
         check(type(points) is list and all(type(i) is int and 0 <= i < len(places) for i in points)
               and points == sorted(set(points)), "Неверные ссылки на географию.")
