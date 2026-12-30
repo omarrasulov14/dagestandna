@@ -12,6 +12,16 @@ const GeoPicker=(()=>{
   const tokens=[ru,av,...extra.split(' ')].filter(Boolean).map(fold);
   return [id,{ru,av,extra,tokens,all:tokens.join(' ')}]
  }));
+ let villageSoc={};
+ function configure(ss={},vs={}){
+  villageSoc=vs;
+  for(let id of Object.keys(opts))if(id[0]==='s')delete opts[id];
+  for(let id of new Set([...Object.keys(GEO_INDEX.s),...Object.keys(ss)])){
+   const orig=GEO_INDEX.s[id]||[],ru=ss[id]?.ru||orig[0],av=ss[id]?.av||orig[1];
+   const tokens=[ru,av,...orig].filter(Boolean).map(fold);
+   opts[id]={ru,av,tokens,all:tokens.join(' ')}
+  }
+ }
  function hit(k,str){
   if(!str)return true;
   const a=opts[k];
@@ -21,7 +31,9 @@ const GeoPicker=(()=>{
   const [v,s,reg]=(r.geoKey||'').split('/');
   const first=v.split(',')[0].split('>');
   r.move=first.length===2&&first.every(id=>opts[id])?first:null;
-  r.loc={v:v?v.split(/[,>]/).filter(id=>opts[id]):[],s:s?s.split(',').filter(id=>opts[id]):[]};
+  r.loc={v:v?v.split(/[,>]/).filter(id=>opts[id]):[],s:s?s.replace(/^!/,'').split(',').filter(id=>opts[id]):[]};
+  if(!s?.startsWith("!")&&r.loc.v.length===1&&villageSoc[r.loc.v[0]])r.loc.s=villageSoc[r.loc.v[0]].filter(k=>opts[k]);
+  if(r.loc.s.includes('s35'))r.loc.s=['s35','s1',...r.loc.s.filter(k=>k!=='s35'&&k!=='s1')];
   r.area=GEO_INDEX.reg[reg]||'';
   r.words=fold([...r.loc.v,...r.loc.s].map(k=>[opts[k].all,GEO_INDEX.districts[k]||''].join(' ')).join(' '));
   return r
@@ -70,7 +82,7 @@ const GeoPicker=(()=>{
     b.ids=Array.from(counts.keys()).filter(id=>hit(id,typed[f])).sort((x,y)=>rank(x)-rank(y)||opts[x].ru.localeCompare(opts[y].ru,'ru'));
     b.index=-1;input.removeAttribute('aria-activedescendant');
     list.innerHTML=b.ids.length?b.ids.map(id=>{
-     const x=opts[id],more=GEO_INDEX.parents[id]?'В составе Андалала':GEO_INDEX.local[id]?'Сельское общество · XIX век':GEO_INDEX.districts[id]||'';return `<button type="button" class="geoOption" role="option" tabindex="-1" aria-selected="${chosen[f]===id}" id="opt-${id}" data-place-code="${id}"><span>${txt(x.ru)}${x.ru!==x.av?'<small>'+txt(x.av)+'</small>':''}${more?'<small>'+txt(more)+'</small>':''}</span><b>${counts.get(id)}</b></button>`
+     const x=opts[id],more=GEO_INDEX.parents[id]?'В составе Андалала':GEO_INDEX.districts[id]||'';return `<button type="button" class="geoOption" role="option" tabindex="-1" aria-selected="${chosen[f]===id}" id="opt-${id}" data-place-code="${id}"><span>${txt(x.ru)}${x.ru!==x.av?'<small>'+txt(x.av)+'</small>':''}${more?'<small>'+txt(more)+'</small>':''}</span><b>${counts.get(id)}</b></button>`
     }).join(''):'<p>Совпадений нет. Проверьте другие фильтры.</p>';
     list.hidden=false;list.scrollTop=0;input.setAttribute('aria-expanded','true')
    };
@@ -101,7 +113,7 @@ const GeoPicker=(()=>{
    document.addEventListener('pointerdown',x=>{if(!wrap.contains(x.target))close(f)})
   }
  }
- return {fold,assign,names,pair,match,mount,clear,set,any,labels,selection,opts}
+ return {configure,selectedVillage:()=>chosen.v,fold,assign,names,pair,match,mount,clear,set,any,labels,selection,opts}
 })();
 
 /* The gazetteer contains no participant identifiers. */
@@ -172,7 +184,7 @@ function villageCell(r,x,y,w){
  }).join('')
 }
 function societiesAndVillages(){
- const f=tab==='societies'?'s':'v',v=f==='v',ids=geoIds(f,active);
+ const f=tab==='societies'?'s':'v',v=f==='v',ids=!v&&active.length===R.length?Object.keys(GeoPicker.opts).filter(k=>k[0]==='s'):geoIds(f,active);
  const filter=v?'Поиск по селу или району':'Поиск по обществу';
  main.innerHTML=`<section class="kpage geoDirectory">
  <div class="dirTop"><div><div class="dirTag">СПРАВОЧНИК · ${ids.length}</div><h1>${v?'Сёла':'Общества'}</h1></div>
@@ -180,9 +192,9 @@ function societiesAndVillages(){
  <div class="dirFilters"><select id="dirRegion" aria-label="${v?'Район':'Тип общества'}"><option value="">${v?'Все районы':'Все типы'}</option></select>
  <select id="dirSort" aria-label="Сортировка"><option value="az">По алфавиту</option><option value="size">По числу образцов</option></select>
  <span id="dirCount"></span></div><div id="geoItems"></div>
- <p class="muted">${v?'Названия из анкет, '+link('https://arhiiv.eki.ee/knab/valik/dagena.pdf','KNAB')+' и GeoNames. Фото и источники приведены в карточках.':'Отдельно обозначены объединения проекта и сельские общества из '+link('https://www.rusnauka.com/27_NNM_2009/Geographia/53058.doc.htm','перечня XIX века')+'. Одно село может быть связано с несколькими обществами.'}</p></section>`;
+ <p class="muted">${v?'Названия из анкет, '+link('https://arhiiv.eki.ee/knab/valik/dagena.pdf','KNAB')+' и GeoNames. Фото и источники приведены в карточках.':'Список обществ составлен владельцем проекта.. Одно село может быть связано с несколькими обществами.'}</p></section>`;
  const search=$('dirSearch'),select=$('dirRegion'),sort=$('dirSort'),items=$('geoItems');
- const region=k=>v?(D.villages[k]?.area||'Без района').split(' · ')[0]:GEO_INDEX.parents[k]?'Кудали Бо':GEO_INDEX.local[k]?'Сельские общества XIX века':'Объединения и общества проекта';
+ const region=k=>v?(D.villages[k]?.area||'Без района').split(' · ')[0]:GEO_INDEX.parents[k]?'Кудали Бо':'Объединения и общества проекта';
  const scope=[...new Set(ids.map(region))].sort(sorted);
  select.innerHTML+=[...scope].map(n=>'<option>'+e(n)+'</option>').join('');
  const counts=new Map(ids.map(k=>[k,geoRows(k).length]));
@@ -214,6 +226,8 @@ function openGeo(key){
  ${list(next,GEO_INDEX.parents[key]?'Объединение':'Отдельное общество')}
  ${list(geoIds(v?'s':'v',rows),v?'Общества и объединения':'Сёла по анкетам')}
  ${count(r=>r.clan)?'<details class="families"><summary>Тухумы · '+count(r=>r.clan)+'</summary>'+group(rows.filter(r=>r.clan),r=>r.clan).map(([v,a])=>btn('clanfilter',v,e(v)+' · '+a.length,'chip')).join(' ')+'</details>':''}
+ <div class="line">${v?Kin.card(key):D.admin?btn('socedit',key,'Редактировать общество'):''}</div>
+ <details class="vMembers" open><summary>Образцы · ${rows.length}</summary>${rows.map(r=>btn('person',r.j,'<span>'+e(iname(r))+' · '+e(r.k)+'</span><b>'+e(r.h)+'</b>','pathrow')).join('')}</details>
  ${villageMoves(rows,key)}${D.admin?'':surnameList(rows)}
  <h3>Субклады</h3>${group(rows,r=>r.h).map(([h,a])=>btn('info',h,'<b>'+e(h)+'</b><span>'+a.length+'</span>','pathrow')).join('')}`);
  dlg.classList.toggle('villageDrawer',v);
@@ -225,7 +239,7 @@ let dirSearch='';
 const geoRows=(k,list=active)=>list.filter(r=>r.loc[k[0]]?.includes(k));
 const geoIds=(type,list)=>[...new Set(list.flatMap(r=>r.loc[type]))].sort((a,b)=>sorted(GeoPicker.opts[a].ru,GeoPicker.opts[b].ru));
 const geoName=k=>GeoPicker.opts[k].ru;
-const geoDesc=k=>k[0]==='v'?(GEO_INDEX.districts[k]||'Населённый пункт'):GEO_INDEX.parents[k]?'Кудали Бо · в составе Андалала':k==='s17'?'Мехтулинское ханство':GEO_INDEX.local[k]?'Сельское общество · XIX век':'Общество или объединение проекта';
+const geoDesc=k=>k[0]==='v'?(GEO_INDEX.districts[k]||'Населённый пункт'):GEO_INDEX.parents[k]?'Кудали Бо · в составе Андалала':k==='s17'?'Мехтулинское ханство':'Общество или объединение проекта';
 const geoTitle=k=>{const o=GeoPicker.opts[k];return e(o.ru)+(o.av&&o.av!==o.ru?' <small>'+e(o.av)+'</small>':'')};
 function geoActions(r){
  return '<div class="geoLinks">'+['v','s'].flatMap(f=>r.loc[f].map(k=>btn('geodetail',k,(f==='v'?'Село · ':'Общество · ')+e(geoName(k)),'chip'))).join('')+'</div>'

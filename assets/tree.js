@@ -70,7 +70,7 @@ function horizontalTree(A,v){
   row+=cell(cols.family.x,cols.family.w,r.surname,'',1)+villageCell(r,nx,y,nw)+cell(endName,regionW,r.soc,r.an,0);
   return z.action('person',r.j,r.h,row,z.desc(r),'person')+z.node(r.h,z.badge(r.h,badgeX,y,146,r.h+z.mark(r),16))+z.action('info',r.h,r.h,z.rect(cols.age.x-1,y-22,cols.age.w+2,44,'transparent')+z.text(ageX,y+5,number(n.age),15,n.dark,1,'end'),r.h+' · '+age(r.h))
  }).join('');
- return {W,H,H0:48,axis,body:plot+points+names+rows}
+ return {W,cut,H,H0:48,axis,body:plot+points+names+rows}
 }
 function verticalTree(A,v){
  const z=vt,cw=266,gap=20,step=134;
@@ -108,15 +108,16 @@ function makeSVG(w,h,inner,k=1,cl=''){
 }
 function tree(){
  let A=assemble(),group=Object.entries(D.keysColor).filter(([h])=>N[h].cnt&&active.some(r=>r.path.includes(h))&&(h.split('-')[0].length===1||h===branch));
- main.innerHTML=toolbarView()+`<div id="viewport">${A.rootNode?'':empty()}</div>
+ main.innerHTML=ProjectPanel.headline(branch,active)+toolbarView()+ProjectPanel.nav()+`<div id="viewport">${A.rootNode?'':empty()}</div>
  <div class="colorbar">${btn('palette','','Цвета ветвей','bare')}${group.map(([h,l])=>`<button data-pin="${h}" style="color:${N[h].dark};background:${N[h].light}" title="${h}"><i style="background:${N[h].color}"></i>${l}</button>`).join('')}<span>${vertical?'+N · скрытые узлы':'Лет назад · пунктир без датировки'}${''}</span></div>`;
  currentScene=null;if(!A.rootNode)return;
- let v=$('viewport'),s=vertical?(classic?classicTree:verticalTree)(A,v):horizontalTree(A,v);s.defs=vt.defs(A.order);s.count=A.order.length;currentScene=s;
+ let v=$('viewport'),s=vertical?(classic?classicTree:verticalTree)(A,v):horizontalTree(A,v);s.defs=vt.defs(A.order);s.count=A.order.length;currentScene=s;ProjectPanel.adapt(s,v);
  v.innerHTML=(s.H0?makeSVG(s.W,s.H0,s.axis,zoom,'stickyTime'):'')+makeSVG(s.W,s.H,s.defs+s.body,zoom,'treeCanvas');
  if(vertical)v.scrollLeft=Math.max(0,(s.W*zoom-v.clientWidth)/2);
  if(s.H0)resizeHeaders(v.querySelector('.stickyTime'),s);
  gestureControls(v);routeList=[];routeCache=v.querySelectorAll('[data-ink]');
- if(highlight)paintRoute(highlight)
+ if(highlight)paintRoute(highlight);
+ main.insertAdjacentHTML?.('beforeend',(GeoPicker.selectedVillage()?Kin.view(active,true):'')+ProjectPanel.below(active))
 }
 let routeList=[],routeCache;
 function paintRoute(h,j=0){

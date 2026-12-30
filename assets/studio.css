@@ -1,0 +1,69 @@
+/* Project, statistics and map controls */
+html{height:auto;min-height:100%}body{height:auto;min-height:100vh;min-height:100dvh;overflow:auto;overflow-x:hidden}
+body:has(main.map){height:100vh;height:100dvh;overflow:hidden}
+header{gap:clamp(10px,2vw,38px);min-width:0}header #nav{display:flex;flex:1;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:thin}#nav button{white-space:nowrap;flex-shrink:0;padding-inline:12px}
+#main:not(.map){min-width:0;min-height:68vh;overflow:visible;flex:1 0 auto;background:#f2f7f5}
+#main.tree{display:flex;flex-direction:column;background:#fff}
+#viewport{flex:none;height:clamp(680px,108vh,1800px);height:clamp(680px,108dvh,1800px);overflow:auto;max-width:100%;background:#fff;overscroll-behavior:auto}
+#main.treeMax{position:fixed;inset:0;min-height:0;z-index:110;overflow:hidden}#main.treeMax #viewport{height:auto;flex:1}
+#main.treeMax :is(.projectHeader,.beneath,.kinPage){display:none}
+body:has(.treeMax){overflow:hidden}
+.projectHeader,.subCaption,.projectMetrics,.jumpTree,.worldItems,.ftCountries,.vList,.prTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.projectHeader,.subCaption{justify-content:space-between}
+.projectHeader{padding:22px var(--pad,24px);background:#eff7f0;border-bottom:1px solid #d5e5da}
+.projectHeader h1,.beneath h2,.kinPage h2,.statsPage h2{color:#0a4036;line-height:1.15;letter-spacing:-.03em;margin:5px 0}
+.projectHeader h1{font-size:clamp(23px,2vw,34px)}.projectMetrics span{font-size:13px;color:#496759;border-left:1px solid #bfd4c6;padding-left:17px;min-width:93px}
+.projectMetrics b,.worldItems b{display:block;color:#094b39;font-size:23px;margin-top:3px;font-variant-numeric:tabular-nums}
+.projectMetrics .ftLink,.terrainDock [aria-pressed=true]{color:white;background:#075941}
+.jumpTree{padding:5px var(--pad,14px);border-top:1px solid #e4eee6;gap:5px;flex:none}
+.jumpTree button{min-height:33px;padding:4px 11px;font-size:13px}
+.beneath,.statsPage,.kinPage,.workbench{width:100%;max-width:1800px;padding:26px var(--pad,22px);margin:0 auto;min-width:0}
+.beneath{background:#f2f7f5}.ftGrid,.kinGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ftGrid>div,.world,.kinPair,.kinCompare,.hypMethod,.workbench .pickProfile{border:1px solid #d6e5db;border-radius:14px;background:white;padding:18px;min-width:0}
+.ftChart button{display:grid;align-items:center;grid-template-columns:minmax(105px,26%) 1fr 40px;gap:8px;width:100%;border:0;font-size:14px;text-align:left;padding:5px 2px}
+.ftChart i,.ftChart em{display:block;background:#eef3f1;height:10px;border-radius:4px}
+.ftChart strong{text-align:right}.vList,.world,.worldItems,.ftCountries,.hypMethod,.kinCompare,.kinGrid{margin:15px 0}
+.worldItems>div{flex:1;min-width:105px;border-left:3px solid #89c398;padding-left:12px}
+.ftCountries span,.hypBadge{font-size:13px;background:#e7f3ed;color:#0b563c;padding:6px 10px;border-radius:8px}
+.ftSource,.hypMethod,.socLegend p{color:#526a61;font-size:14px;line-height:1.6}
+.ftTable,.tablewrap,.ktable{max-width:100%;overflow:auto;max-height:105vh;background:white;margin-top:15px}
+.ftTable th,.tablewrap th{position:sticky;top:0;background:#e3f0e9;z-index:1}
+.ftTable td,.ftTable th,.tablewrap td,.tablewrap th{padding:10px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid #edf2ef}
+.kinBranch{display:grid;grid-template-columns:minmax(95px,40%) 1fr;gap:15px;align-items:center;margin:15px 0}
+.kinBranch em,.kinPerson small{display:block;font-size:13px;font-style:normal;color:#436652;margin-top:5px}
+.kinBranch>div+div{border-left:2px dashed #7b997f;display:grid;gap:9px;padding-left:13px;position:relative}
+.kinPerson{white-space:normal;text-align:left;display:block;position:relative;overflow-wrap:anywhere;padding:10px;font-size:14px}
+.kinPerson:before{content:"";position:absolute;left:-15px;top:50%;width:14px;border-top:2px dashed #7b997f}
+details>summary{cursor:pointer;color:#075b42;font-weight:650;line-height:1.5}.kinPair details,.vMembers{margin:15px 0}
+.terrainDock{position:absolute;left:14px;top:67px;display:flex;gap:5px;z-index:2;pointer-events:auto}
+.terrainDock button{background:white;border:0;border-radius:9px;min-height:40px;padding:7px 12px;color:#104631;box-shadow:0 3px 11px #09322b30;font-weight:650}
+#pitchBox{position:absolute;top:49px;left:0;padding:16px;border-radius:12px;background:#fff;color:#103c30;width:min(270px,82vw);box-shadow:0 4px 18px #07292640}
+#pitchBox input{display:block;width:100%;accent-color:#06624c;margin:8px 0 16px}
+.globe:has(#layerList:not([hidden])) .terrainDock{display:none}
+.socLegend{flex:none;padding:14px;background:#fff;max-height:38%;overflow:auto;border-bottom:1px solid #cde0d4}
+.socLegend button{display:flex;align-items:center;gap:8px;width:100%;border:0;padding:5px 9px;min-height:35px;font-size:14px}
+.socLegend button b{margin-left:auto}.socLegend i{width:12px;height:12px;border-radius:50%}
+.markerGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:5px}.markerGrid>div{padding:8px;background:#e9f4ed;border-radius:7px}.markerGrid small{display:block}
+.workbench .profiles,.workbench .metrics{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);align-items:center;gap:12px;margin:12px 0}
+.workbench .metrics{grid-template-columns:repeat(4,1fr)}.workbench .metrics>div{padding:15px;background:#fff;border:1px solid #dceae1;border-radius:10px}
+.workbench .metrics strong{display:block;font-size:20px}.profiles .profile,.sample{display:flex;align-items:center;text-align:left;gap:9px;white-space:normal;overflow-wrap:anywhere}
+#options .sample{width:100%;margin-bottom:5px}.stripe{display:flex;gap:2px;flex-wrap:wrap;margin:15px 0}.stripe button{min-width:0;min-height:18px;flex:1;padding:0;border:0;border-radius:2px}
+.stripe .same{background:#12976d}.stripe .none,.tablewrap .none{color:#72867e;background:#eaeff0}.stripe .diff{background:#dc7339}.tablewrap .diff{background:#ffeadc}.strseg{flex-wrap:wrap}
+@media(min-width:1050px) and (max-width:1550px){header .version{display:none}#nav button{font-size:13px;padding:10px 8px}#nav svg{display:none}}
+@media(max-width:1049px){header{flex-wrap:wrap;gap:3px;height:auto;min-height:95px;padding:6px 14px}header #nav{flex:1 0 100%;width:100%;order:4;max-width:100%;min-height:40px}header .top-end{display:flex;order:2}.version{display:none}#nav button{font-size:14px;min-height:39px}#nav svg{display:none}}
+@media(max-width:740px){.ftGrid,.kinGrid,.workbench .profiles{grid-template-columns:1fr}.workbench .metrics{grid-template-columns:repeat(2,1fr)}
+.projectHeader,.kinPage,.statsPage,.beneath,.workbench{padding:12px}.projectHeader .eyebrow{display:none}.projectHeader h1{font-size:22px}
+.projectMetrics{gap:10px;width:100%;justify-content:space-between}.projectMetrics span{font-size:11px;padding-left:6px;min-width:auto}.projectMetrics b{font-size:18px}.ftLink{padding:6px;font-size:12px}
+.jumpTree{padding:4px;gap:3px;flex-wrap:nowrap;overflow-x:auto}.jumpTree button{padding:6px;font-size:12px;white-space:nowrap;min-height:40px}
+#viewport{height:94vh;height:94dvh;min-height:450px}#main.treeMax #viewport{min-height:0}
+.terrainDock{top:54px;left:8px}.terrainDock button{font-size:13px;min-height:37px;padding:6px 10px}
+.kinPair,.world,.ftGrid>div{padding:12px}.socLegend{max-height:125px}.ftTable td,.ftTable th{padding:8px}
+#main.map .globe{min-height:260px}#main.map{overflow:auto}#main .headline,.workbench .line,.kinPage .line{flex-wrap:wrap}
+}
+@media(max-height:540px){body:has(main.map){height:auto;overflow:auto}#main.map{min-height:85vh}#main.map .globe{min-height:390px}}
+
+
+.navAll{display:none}
+@media(max-width:1240px){header .navAll{display:block;color:white;background:#125343;font-size:13px;border:1px solid #649486;border-radius:8px;max-width:100px;height:36px;margin-left:auto;min-width:0}header .top-end{margin-left:3px}header .navAll option{background:white;color:#193e32}}
+@media(max-width:365px){header .navAll{max-width:84px;font-size:12px}header .logo span{font-size:16px}}
+@media(max-width:600px){.profiles .pickProfile,.profiles .profile,.workbench .strseg,.workbench .headline{min-width:0;max-width:100%;flex-wrap:wrap}.workbench .metrics{font-size:12px}.workbench .metrics>div{padding:9px}.kinPage .line button{white-space:normal}.kinPage .line{flex-wrap:wrap}#main:not(.map) .tablewrap{width:100%;max-width:calc(100vw - 24px)}}

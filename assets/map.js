@@ -1,4 +1,4 @@
-let earth,photo,photoMode=false,flat=false,mapZoom=34,lat=42.4,lon=46.68,mapView='places',mapRows=[],mapPins=[],drawMap=()=>{},mapFocus='',labels=true,connect='exact',placeMode='all',pinFilter=-1,mapPair=false,selectedGeo=0,allLinks=[],visiblePins=[],tileCache=new Map;
+let earth,photo,photoMode=false,flat=true,mapZoom=34,lat=42.4,lon=46.68,mapView='places',mapRows=[],mapPins=[],drawMap=()=>{},mapFocus='',labels=true,connect='exact',placeMode='all',pinFilter=-1,mapPair=false,selectedGeo=0,allLinks=[],visiblePins=[],tileCache=new Map;
 const RAD=Math.PI/180,clamp=(t,a,b)=>Math.max(a,Math.min(t,b)),wrap=x=>((x+180)%360+360)%360-180;
 const palette=['#64fae0','#ffd485','#adbcff','#ff9d79','#81d6ff','#f2a4ee','#cde780'],linkHue=h=>N[h]?.light||palette[0];
 const pointColors=['#19dcc3','#ffa84e','#84acff','#ec8ee5'];
@@ -49,9 +49,10 @@ function net(pins){
  return out
 }
 function fly(k,z){
- if(!k)return;let p=place(k);lat=p.lat;lon=p.lon;mapZoom=z||(precision(k)===0?128:precision(k)===1?16:4.7);mapFocus=k
+ if(!k||Atlas.fly(k))return;let p=place(k);lat=p.lat;lon=p.lon;mapZoom=z||(precision(k)===0?128:precision(k)===1?16:4.7);mapFocus=k
 }
 function framePoints(rows){
+ if(Atlas.frame(rows))return;
  let ps=rows.flatMap(r=>r.p.map(k=>place(k)));mapFocus='';
  if(!ps.length){lat=42.4;lon=46.68;mapZoom=34;return}
  let x=0,y=0,z=0;
@@ -61,21 +62,25 @@ function framePoints(rows){
  mapZoom=spread<.00001?(ps[0].q===0?124:12):clamp((flat?.46:.71)/spread,1,165)
 }
 function globe(){
- const c=$('earth'),t=c.getContext('2d'),pointers=new Map();let w,h,pending=false,drag=false,move=0,hit=[],dz=0;
+ const c=$('earth'),t=c.getContext('2d'),pointers=new Map();let w,h,pending=false,drag=false,move=0,hit=[];
  const paint=()=>{
   pending=false;if(!c.isConnected)return;
   w=c.clientWidth;h=c.clientHeight;if(!w||!h)return;
   let dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);t.scale(dpr,dpr);
+  const worldScale=Atlas.scale(w,h);
+  if(flat)mapZoom=worldScale/(Math.PI*2*.46*Math.min(w,h));
   const cx=w/2,cy=h/2,rad=.46*Math.min(w,h)*mapZoom,cos=Math.cos(lat*RAD),sin=Math.sin(lat*RAD);
-  const merc=y=>.5-Math.asinh(Math.tan(clamp(y,-85,85)*RAD))/(2*Math.PI),scale=Math.PI*2*rad;
+  const merc=AtlasTerrain.merc,scale=flat?worldScale:Math.PI*2*rad;
   const project=(a,b,z=1)=>{
-   if(flat)return [cx+wrap(b-lon)*scale/360,cy+(merc(a)-merc(lat))*scale,1];
+   if(flat){const X=cx+wrap(b-lon)*scale/360,Y=cy+(merc(a)-merc(lat))*scale;return [X,Relief3D.project(X,Y),1]}
    const p=a*RAD,dl=(b-lon)*RAD,cl=Math.cos(p),Y=Math.sin(p),Z=cl*Math.cos(dl);
    return [cx+rad*z*cl*Math.sin(dl),cy-rad*z*(Y*cos-Z*sin),Y*sin+Z*cos]
   };
   if(flat){
    t.fillStyle='#143c4b';t.fillRect(0,0,w,h);
-   const level=clamp(Math.floor(Math.log2(scale/256)+.25),1,18),n=2**level,px=scale/n,X=cx-scale*(lon/360+.5),Y=cy-scale*merc(lat);
+   const X=cx-scale*(lon/360+.5),Y=cy-scale*merc(lat);
+   const covered=Atlas.level()>=6&&['physical','topo','road','slope'].includes(Atlas.style())&&-X/scale>=157/256&&(w-X)/scale<=166/256&&-Y/scale>=91/256&&(h-Y)/scale<=98/256;
+   if(!covered){
    if(!earth)createEarth();
    const tabKey=[X,Y,scale,w,h].join('|');
    if(earth.mapkey!==tabKey){
@@ -90,7 +95,8 @@ function globe(){
     }
     ctx.putImageData(im,0,0);earth.scr=scr;earth.mapkey=tabKey
    }
-   t.drawImage(earth.scr,0,0,w,h);
+   t.drawImage(earth.scr,0,0,w,h)
+   }
   }else{
    if(mapZoom<=1.9){t.beginPath();t.arc(cx,cy,rad,0,7);t.strokeStyle='#6ccfd9';t.shadowColor='#69dbe4';t.shadowBlur=22;t.stroke();t.shadowBlur=0}
    if(mapZoom>7&&!photoMode&&Math.abs(lat)<73&&w<rad*.9){
@@ -131,29 +137,30 @@ function globe(){
     for(let d=-180;d<180;d+=15)strokePath(Array.from({length:91},(_,i)=>project(2*i-90,d)),'#bbe1e526',.65)
    }
   }
-  $('coords').textContent=lat.toFixed(2)+'°  '+lon.toFixed(2)+'°';
+  const featureNames=Relief3D.paint(t,{w,h,scale,drag});
+  if(Atlas.visible())
   for(let {a,b,h:key,angle} of allLinks){
    let left=vec(a.p),right=vec(b.p),last=null;
    if(angle<.00001)continue;
    t.beginPath();for(let j=0;j<=32;j++){
     let f=j/32,[x,y,z]=left.map((n,k)=>(n*Math.sin(angle*(1-f))+right[k]*Math.sin(angle*f))/Math.sin(angle));
     let [u,v,depth]=project(Math.atan2(z,Math.hypot(x,y))/RAD,Math.atan2(y,x)/RAD,1+Math.min(.2,angle*.18)*Math.sin(f*Math.PI));
-    if(depth<0){last=null;continue}if(last===null||flat&&Math.abs(u-last)>w/1.5)t.moveTo(u,v);else t.lineTo(u,v);last=u
+    if(depth<0){last=null;continue}if(last===null||flat&&Math.abs(u-last)>scale/2)t.moveTo(u,v);else t.lineTo(u,v);last=u
    }
    if(flat){t.lineWidth=allLinks.length>55?2.8:4.4;t.strokeStyle='#143047';t.globalAlpha=allLinks.length>55?.45:.9;t.stroke()}
    t.strokeStyle=linkHue(key);t.globalAlpha=allLinks.length>55?.5:.95;t.lineWidth=allLinks.length>55?1.35:2.3;t.stroke();t.globalAlpha=1
   }
-  hit=[];let occupied=[[0,0,Math.min(w,370),54],[w-56,h/2-77,w,h/2+77],[0,h-(w<570?98:75),Math.min(w,560),h],[w-260,h-43,w,h]];
-  for(let a of mapPins.slice().sort((a,b)=>(b.k===mapFocus)-(a.k===mapFocus)||a.q-b.q)){
+  hit=[];let occupied=[[0,0,220,60],[w-115,0,w,60],[w-58,h/2-96,w,h/2+96],[0,h-82,205,h],[w-225,h-82,w,h],[0,h-24,w,h]];
+  if(Atlas.visible())for(let a of mapPins.slice().sort((a,b)=>(b.k===mapFocus)-(a.k===mapFocus)||a.q-b.q)){
    const [x,y,z]=project(a.p.lat,a.p.lon);if(z<0||x<0||x>w||y<0||y>h)continue;
    let cluster=hit.find(p=>Math.hypot(p.x-x,p.y-y)<(mapZoom<3?26:21));
    if(!cluster){cluster={x,y,items:[]};hit.push(cluster)}cluster.items.push(a)
   }
-  traceMigrations(t,project);
+  if(Atlas.visible())traceMigrations(t,project);
   for(let a of hit){
-   const {x,y,items}=a,nn=uniq(items.map(i=>i.r.j)).length,rr=a.rr=nn>1?Math.min(18,9+Math.log(nn)*1.7):6,cc=pointColors[items[0].q];
+   const {x,y,items}=a,nn=uniq(items.map(i=>i.r.j)).length,rr=a.rr=nn>1?Math.min(18,9+Math.log(nn)*1.7):6,cc=Community.enabled()?Community.color(Community.pin(items[0])[0]):pointColors[items[0].q];
    t.beginPath();t.arc(x,y,rr+3.3,0,7);t.fillStyle=cc+'44';t.fill();
-   t.beginPath();t.arc(x,y,rr,0,7);t.fillStyle=cc;t.fill();t.strokeStyle=items.some(z=>z.k===mapFocus)?'#ffef84':'#f6ffff';t.lineWidth=1.4;t.stroke();if(nn>1){t.fillStyle='#082a36';t.textAlign='center';t.font='bold 12px Arial';t.fillText(nn,x,y+4)}
+   t.beginPath();t.arc(x,y,rr,0,7);t.fillStyle=cc;t.fill();t.strokeStyle=items.some(z=>z.k===mapFocus)?'#ffef84':'#f6ffff';t.lineWidth=1.4;t.stroke();if(Community.enabled())Community.sectors(t,items,x,y,rr);if(nn>1){t.fillStyle=Community.enabled()?'#fff':'#082a36';t.textAlign='center';t.font='bold 12px Arial';t.fillText(nn,x,y+4)}
    occupied.push([x-rr,y-rr,x+rr,y+rr])
   }
   if(labels)for(let a of hit.slice().sort((a,b)=>(b.items[0].k===mapFocus)-(a.items[0].k===mapFocus)||b.items.length-a.items.length)){
@@ -164,28 +171,71 @@ function globe(){
     t.fillStyle='#071e2bf0';t.beginPath();t.roundRect(l,b,len,21,5);t.fill();t.fillStyle='#f8ffff';t.textAlign='left';t.fillText(s,l+7,b+15);a.box=[l,b,l+len,b+21];occupied.push(a.box);break
    }
   }
+  const cross=c.parentElement?.querySelector('.atlasCenter');
+  if(cross)cross.hidden=hit.some(p=>Math.hypot(cx-p.x,cy-p.y)<p.rr+8);
+  AtlasTerrain.annotate(t,featureNames,occupied,w,h);
   visiblePins=hit
  };
  function request(){if(!pending){pending=true;requestAnimationFrame(paint)}}
  drawMap=request;
  const get=x=>{let box=c.getBoundingClientRect(),a=x.clientX-box.left,b=x.clientY-box.top;return hit.find(q=>Math.hypot(q.x-a,q.y-b)<q.rr+6||q.box&&a>q.box[0]&&a<q.box[2]&&b>q.box[1]&&b<q.box[3])};
- c.onpointerdown=x=>{pointers.set(x.pointerId,[x.clientX,x.clientY]);move=0;drag=true;c.setPointerCapture(x.pointerId);hideTip()};
+ let lastTap,gesture=0;
+ function anchor(clientX,clientY){const b=c.getBoundingClientRect();return [clientX-b.left-w/2,clientY-b.top-h/2]}
+ function pair(){const [a,b]=pointers.values();return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))]}
+ c.onpointerdown=x=>{
+  if(x.button>0)return;
+  Atlas.hide();pointers.set(x.pointerId,[x.clientX,x.clientY]);move=pointers.size>1?12:0;drag=true;
+  try{c.setPointerCapture(x.pointerId)}catch{}hideTip()
+ };
  c.onpointermove=x=>{
   let p=pointers.get(x.pointerId);
-  if(!p){let a=get(x);if(a)tip(uniq(a.items.map(i=>e(i.p.n))).slice(0,5).join(' · ')+'<br>Образцов · '+uniq(a.items.map(i=>i.r.j)).length,x.clientX,x.clientY);else hideTip();return}
-  let dx=x.clientX-p[0],dy=x.clientY-p[1];pointers.set(x.pointerId,[x.clientX,x.clientY]);move+=Math.hypot(dx,dy);
-  if(pointers.size>=2){let [a,b]=[...pointers.values()],z=Math.hypot(a[0]-b[0],a[1]-b[1]);if(dz)mapZoom=clamp(mapZoom*z/dz,.72,flat?16000:300);dz=z;move=10}
-  else {let m=1/(.46*Math.min(w,h)*mapZoom*RAD),scale=Math.max(.15,Math.cos(lat*RAD));lon=wrap(lon-dx*m/(flat?1:scale));lat=clamp(lat+dy*m*(flat?scale:1),-85,85)}
+  if(!p){
+   const a=get(x);
+   if(a)tip(uniq(a.items.map(i=>e(i.p.n))).slice(0,5).join(' · ')+'<br>Образцов · '+uniq(a.items.map(i=>i.r.j)).length,x.clientX,x.clientY);
+   else hideTip();return
+  }
+  let dx=x.clientX-p[0],dy=x.clientY-p[1],before=pointers.size>=2?pair():null;
+  pointers.set(x.pointerId,[x.clientX,x.clientY]);move+=Math.hypot(dx,dy);
+  if(before){
+   const [u,v,d]=pair();Atlas.change(Math.log2(d/before[2]),...anchor(u,v),u-before[0],v-before[1]);move=12
+  }else Atlas.change(0,0,0,dx,dy);
   request()
  };
  c.onpointerup=x=>{
-  pointers.delete(x.pointerId);dz=0;drag=pointers.size>0;request();
-  if(move>=5||drag)return;let g=get(x);if(!g)return;
+  if(!pointers.delete(x.pointerId))return;drag=pointers.size>0;request();
+  if(move>=5||drag){lastTap=null;return}
+  let g=get(x);
+  if(!g){
+   const now=Date.now();
+   if(lastTap&&now-lastTap[0]<330&&Math.hypot(x.clientX-lastTap[1],x.clientY-lastTap[2])<26){
+    Atlas.change(1,...anchor(x.clientX,x.clientY));lastTap=null;request()
+   }else lastTap=[now,x.clientX,x.clientY];
+   return
+  }
+  lastTap=null;
   let arr=group(g.items,z=>z.key);
   if(arr.length===1){placeSheet(g.items[0].k);return}
   sheet('Места в группе',arr.map(([k,a])=>btn('cluster',a[0].k,e(P[k].n)+' · '+uniq(a.map(x=>x.r.j)).length,'sample')).join(''))
  };
- c.onpointercancel=()=>{pointers.clear();drag=false;request()};c.onpointerleave=hideTip;
- c.onwheel=x=>{x.preventDefault();mapZoom=clamp(mapZoom*Math.exp(-x.deltaY*(x.ctrlKey?.009:.002)),.72,flat?16000:300);request()};
- c.onkeydown=x=>{let a=10/mapZoom;if(x.key==='ArrowRight')lon+=a;else if(x.key==='ArrowLeft')lon-=a;else if(x.key==='ArrowUp')lat+=a;else if(x.key==='ArrowDown')lat-=a;else return;lat=clamp(lat,-85,85);lon=wrap(lon);request()};request()
+ c.onpointercancel=()=>{pointers.clear();drag=false;move=10;request()};c.onpointerleave=hideTip;
+ c.onlostpointercapture=x=>{if(pointers.has(x.pointerId))c.onpointercancel()};
+ c.addEventListener('wheel',x=>{
+  x.preventDefault();if(gesture)return;
+  const amount=clamp(-x.deltaY*(x.deltaMode===1?.06:x.deltaMode===2?.8:x.ctrlKey?.012:.0038),-2,2);
+  Atlas.change(amount,...anchor(x.clientX,x.clientY));request()
+ },{passive:false});
+ c.addEventListener('gesturestart',x=>{x.preventDefault();gesture=x.scale||1},{passive:false});
+ c.addEventListener('gesturechange',x=>{
+  x.preventDefault();if(!gesture||pointers.size>=2||!(x.scale>0))return;
+  const p=Number.isFinite(x.clientX)?anchor(x.clientX,x.clientY):[0,0];Atlas.change(Math.log2(x.scale/gesture),...p);gesture=x.scale;request()
+ },{passive:false});
+ c.addEventListener('gestureend',x=>{x.preventDefault();gesture=0},{passive:false});
+ c.onkeydown=x=>{
+  let [dx,dy,z]=({ArrowRight:[-80,0,0],ArrowLeft:[80,0,0],ArrowUp:[0,80,0],ArrowDown:[0,-80,0],'+':[0,0,1],'=':[0,0,1],'-':[0,0,-1]})[x.key]||[];
+  if(x.key==='Home'){if(!Atlas.frame(mapRows,true))framePoints(mapRows)}
+  else if(z!==undefined)Atlas.change(z,0,0,dx,dy);
+  else return;
+  x.preventDefault();request()
+ };
+ Atlas.install();request()
 }
