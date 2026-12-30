@@ -1,0 +1,61 @@
+/* Dagestan DNA · atlas controls */
+main.map .globe{isolation:isolate;min-width:0;min-height:0}
+main.map .globe.atlasWide{position:fixed;inset:0;z-index:140;background:#173d49}
+main.map.atlasFocused{overflow:visible}
+.atlasHUD{position:absolute;inset:0;pointer-events:none;color:#113e39;font-size:13px;--g:14px;--shadow:0 2px 6px #082a3338,0 6px 21px #082a3312}
+.atlasHUD button,.atlasHUD a,.atlasMenu,.atlasZoom,.atlasActions,.atlasCredit{pointer-events:auto}
+.atlasMenu,.atlasActions,.atlasZoom,.atlasBottom,.atlasCredit,#atlasStatus,.atlasCenter{position:absolute}
+.atlasMenu{top:var(--g);left:var(--g);z-index:4}
+.atlasActions{display:flex;right:var(--g);top:var(--g);gap:6px}
+.atlasHUD button{color:#123d37;min-height:39px;background:#fff;border:0;border-radius:10px;font-weight:650}
+.atlasHUD button:hover{background:#e8f4e9;color:#134e43}
+.atlasHUD button.pressed,.atlasHUD button.layerTrigger{background:#0b443d;color:white}
+.atlasHUD button.layerTrigger{box-shadow:var(--shadow);gap:9px;min-width:148px}
+.atlasHUD button.layerTrigger:hover{background:#0c5d52}
+.atlasActions button,.atlasZoom button{width:39px;padding:0;box-shadow:var(--shadow)}
+.atlasZoom{right:var(--g);top:50%;display:grid;grid-template-columns:1fr;gap:0;transform:translateY(-50%);border-radius:11px;box-shadow:var(--shadow);background:#fff;overflow:hidden}
+.atlasZoom button{border-radius:0;box-shadow:none}
+.atlasZoom button.zoomMark{font-size:11px;background:#ecf4ed;min-height:25px;padding:1px;color:#245948}
+.atlasZoom button.fitButton{border-top:1px solid #d5e0df}
+#layerList{position:absolute;left:0;top:calc(100% + 6px);width:min(308px,calc(100vw - 32px));max-height:calc(100dvh - 174px);overflow-y:auto;overscroll-behavior:contain;background:#fff;box-shadow:var(--shadow);border-radius:14px;padding:7px;z-index:8}
+.globe{container-type:size}
+@supports(height:1cqh){#layerList{max-height:calc(100cqh - 74px)}}
+#layerList .layerTitle{text-transform:uppercase;letter-spacing:1.9px;padding:7px 10px 6px;color:#5a766f;font-size:10px;font-weight:800}
+#layerList button[data-basemap]{border:1px solid transparent;text-align:left;width:100%;margin-bottom:2px;justify-content:flex-start;gap:10px;white-space:normal;padding:7px 9px;line-height:1.35}
+#layerList button[aria-pressed=true]{background:#edf6ef;border-color:#94c9b0}
+#layerList small{font-weight:450;font-size:11.5px;margin-top:1px}
+#layerList b{margin-left:auto;color:#14785a}
+.swatch{width:38px;height:34px;flex-shrink:0;border-radius:7px;box-shadow:inset 0 0 0 1px #143f3425}
+.sw-physical,.heightKey{background:linear-gradient(115deg,#64ab84,#c7d196,#d8b27b,#a7785e,#ebe5dc)}
+.sw-slope,.slopeKey{background:linear-gradient(115deg,#cfe5bb,#99c49a,#e6de97,#f3ad66,#cf5b3d,#84364c)}
+.sw-topo{background:repeating-radial-gradient(ellipse at 90% 130%,#b99978 0 1px,#eee4c6 2px 5px)}
+.sw-globe,.sw-nasa{background:radial-gradient(circle at 50% 50%,#589780 35%,#33776f 36%,#12465d 62%,#122d42 63%)}
+.sw-contours{background:linear-gradient(135deg,#405f74 28%,#327773 28% 65%,#428585 65%)}
+.sw-osm,.sw-road{background:linear-gradient(145deg,transparent 40%,#dbb575 40% 50%,transparent 50%),repeating-linear-gradient(45deg,#e1e4dc 0 7px,#fff 7px 10px)}
+.atlasToggles{padding-top:4px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #dce5de}
+.atlasToggles button{font-size:12px;padding:5px 8px;min-height:32px}
+.heightKey,.slopeKey{height:13px;border-radius:4px;margin:12px 0 4px}
+.keyNotes{display:flex;justify-content:space-between;font-size:11px}
+.atlasBottom{bottom:30px;left:var(--g);right:var(--g);display:flex;justify-content:space-between;align-items:flex-end}
+.geomInfo,.altitudeBox,#atlasStatus{background:#0c302df0;border:1px solid #ffffff3d;color:#fff;box-shadow:var(--shadow);border-radius:9px;padding:7px 10px;line-height:1.3}
+.geomInfo{margin-left:auto;text-align:right;font-size:12px}
+#precisionInfo{display:block;color:#ceecdf;background:transparent;min-height:0;padding:0;font-size:11px;font-weight:500;line-height:1.4;margin-left:auto}
+#precisionInfo:hover{text-decoration:underline}
+.altitudeBox{display:flex;align-items:center;gap:13px;font-size:13px;font-weight:650}
+.barScale{display:grid;justify-items:center;gap:2px;font-weight:500;font-size:11px}
+#metres{height:5px;border:solid #fff;border-width:0 1.5px 1.5px}
+.atlasCredit{bottom:0;right:0;max-width:100%;text-align:right;background:#ffffffea;padding:3px 8px;line-height:1.35;font-size:11px;border-top-left-radius:7px}
+.atlasCredit a,.atlasCredit button{color:#124f48;text-decoration:underline;font:inherit;min-height:0;padding:0;border-radius:3px;background:none}
+.atlasCenter{left:50%;top:50%;height:2px;width:11px;transform:translate(-50%,-50%);background:#123d37;box-shadow:0 0 1px 1px #ffffffd9}
+.atlasCenter:after{content:"";position:absolute;left:4.5px;top:-4.5px;width:2px;height:11px;background:#123d37;box-shadow:0 0 1px #fff}
+#atlasStatus{max-width:78%;left:50%;top:65px;transform:translateX(-50%);text-align:center;font-size:12px}
+@container(max-width:580px){
+ .atlasHUD{--g:8px}.atlasHUD button.layerTrigger{font-size:12px;padding:6px 9px;min-width:0;gap:6px}
+ .atlasActions button,.atlasZoom button{width:36px;min-height:36px}
+ .geomInfo,.altitudeBox{font-size:11px;padding:5px 6px}.altitudeBox{gap:7px}
+ .atlasCredit,.atlasCredit button{font-size:10px}
+ .atlasBottom{bottom:26px}.barScale,#precisionInfo{font-size:10px}
+}
+@container(max-width:370px){.geomInfo #coords{display:none}.atlasCredit,.atlasCredit button{font-size:9px}}
+@container(max-height:350px){.atlasZoom button{min-height:30px}.atlasZoom button.zoomMark{min-height:20px}#layerList button[data-basemap]{padding:4px 8px}}
+@media(max-width:840px){main.map{grid-template-rows:minmax(370px,60dvh) auto}.globe.atlasWide{height:100dvh}}

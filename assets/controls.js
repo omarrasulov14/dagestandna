@@ -1,5 +1,5 @@
 /* Zoom operates on the two SVGs without rebuilding the DOM or losing the pointer anchor. */
-function scaleDiagram(k,clientX,clientY,dx=0,dy=0){
+function scaleDiagram(k,clientX,clientY,dx=0,dy=0){ProjectPanel.manual();
  const v=$('viewport');if(!currentScene||!v||!Number.isFinite(k))return;
  const box=v.getBoundingClientRect(),x=clientX==null?v.clientWidth/2:clientX-box.left,y=clientY==null?v.clientHeight/2:clientY-box.top;
  const ax=(v.scrollLeft+x-dx)/zoom,ay=(v.scrollTop+y-dy)/zoom;

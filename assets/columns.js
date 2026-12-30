@@ -4,7 +4,7 @@ const diagramPref='ddna4:'+D.profileKey+':village-columns-family';
 function chartPrefs(){
  try{return JSON.parse(localStorage.getItem(diagramPref))||{}}catch{return {}}
 }
-let diagramOrder=RowEditor.normalized(chartPrefs().order,diagramLabels);
+let diagramOrder=RowEditor.normalized(Array.isArray(chartPrefs().order)?chartPrefs().order:[],diagramLabels);
 let columnSizes=chartPrefs().sizes||{};
 const startingWidths={family:156,clan:164,name:152,place:153,snp:158,age:76};
 const minWidth={family:93,clan:80,name:96,place:94,snp:156,age:64};
