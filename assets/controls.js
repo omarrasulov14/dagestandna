@@ -56,20 +56,27 @@ function foldDialog(){
  function list(){ $('foldList').innerHTML=arr.filter(h=>norm(h).includes(norm(x.value))).map(h=>btn('foldin',h,'<b style="color:'+N[h].dark+'">'+h+'</b> · '+N[h].cnt+' образцов <span class="spacer"></span>'+(folded.has(h)?'＋ Развернуть':'− Свернуть'),'pathrow')).join('') }
  x.oninput=list;list()
 }
+function horizontalSelector(){
+ const choice=(key,name,hint,on,icon)=>'<button type="button" data-rowstyle="'+key+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" title="'+hint+'">'+svg(icon,18)+name+'</button>';
+ return '<div class="seg design horizontalViews" role="group" aria-label="Вид горизонтального древа">'+
+  choice('detail','Подробное','Прежний вид с цветными узлами и настраиваемыми столбцами',tableMode,'M3 4H21V20H3ZM3 10H21M9 10V20M15 10V20')+
+  choice('compact','Компактное','Календарная шкала и одна строка на образец',!tableMode,'M2 12H5V5H12M5 12V19H12M5 12H12M16 5H22M16 12H22M16 19H22')+'</div>'
+}
 function toolbarView(){
  let sc=vertical?(classic?'Классический':'Карточки'):'Горизонтально';
- const tools=(vertical?'':btn('rowstyle','',tableMode?'Компактное древо':'Таблица','quiet')+(tableMode?btn('chartcols','','Столбцы','quiet'):''))+btn('foldmenu','','Ветви'+(folded.size?' · '+folded.size:''),'quiet')+btn('fit','','Вписать','quiet')+
+ const tools=(!vertical&&tableMode?btn('chartcols','','Столбцы','quiet'):'')+btn('foldmenu','','Ветви'+(folded.size?' · '+folded.size:''),'quiet')+btn('fit','','Вписать','quiet')+
  (vertical?btn('expand','',showAllV?'Сжать уровни':'Все уровни','quiet'):btn('axis','',wideAxis?'Одна шкала':'Ближние ветви','quiet'))+
  btn('clickmode','',filterClick?'Клик · открыть':'Клик · подсветить','quiet')+(highlight?btn('markoff','','Снять выделение','chip'):'');
  return `<div class="treebar">
- <div class="v3line"><button class="goBack" data-parentnode title="${e(N[branch].p||'Корень древа')}" ${branch===base?'disabled':''}>← Назад</button>
+ <div class="v3line" style="flex-wrap:wrap"><button class="goBack" data-parentnode title="${e(N[branch].p||'Корень древа')}" ${branch===base?'disabled':''}>← Назад</button>
  <div class="seg">${btn('dir','h',svg(icons.tree)+'<span>Горизонтально</span>',!vertical?'on':'')}${btn('dir','v',svg(icons.vertical)+'<span>Вертикально</span>',vertical?'on':'')}</div>
- ${vertical?'<div class="seg design">'+btn('skin','cards','Карточки',!classic?'on':'')+btn('skin','classic','Классический',classic?'on':'')+'</div>':''}
+ ${vertical?'<div class="seg design">'+btn('skin','cards','Карточки',!classic?'on':'')+btn('skin','classic','Классический',classic?'on':'')+'</div>':horizontalSelector()}
  <div class="spacer"></div>${btn('capture','',svg('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0')+'Снимок','shotBtn primary')}</div>
  <div class="v3line"><div class="zoom">${btn('zoom','-','−')}${btn('zoom','0',Math.round(100*zoom)+' %')}${btn('zoom','+','+')}</div>${tools}<span class="gestureNote">${sc} · масштаб двумя пальцами</span></div></div>`.replace('data-dir="h"','data-dir="h" aria-label="Горизонтально"').replace('data-dir="v"','data-dir="v" aria-label="Вертикально"')
 }
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('button,[data-fold]');if(!el)return;let [a,b]=Object.entries(el.dataset)[0]||[];
+ if(a==='rowstyle'){ev.stopImmediatePropagation();chooseHorizontal(b,!ev.detail);return}
  if(['reset','home'].includes(a)){folded.clear();return}
  if(['pin','up','node'].includes(a)&&N[b]&&filterClick){folded.delete(b);}
  if(!['skin','fold','foldin','foldmenu','parentnode','zoom','fit','bulk'].includes(a))return;

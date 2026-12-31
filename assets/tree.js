@@ -23,10 +23,14 @@ const vt={
  },
  node(h,s){return this.action('node',h,h,s,h+' · '+age(h)+' · '+N[h].cnt+' тест.','sn')}
 };
-/* Compact calendar tree. Same time coordinates and field order on screen and in print. */
-let tableMode=false,chosenLeaf=0;
+/* Two horizontal layouts share the same branch, filters, folds and zoom. */
+const horizontalPreference='ddna:'+D.profileKey+':horizontal-view';
+let tableMode=true,chosenLeaf=0;
+try{tableMode=localStorage.getItem(horizontalPreference)!=='compact'}catch{}
 function horizontalTree(A,v){
- if(tableMode)return detailTree(A,v);
+ return (tableMode?detailTree:compactTree)(A,v)
+}
+function compactTree(A,v){
  const z=vt,small=!v.exportScale&&v.clientWidth<680,rh=small?34:24,fs=small?15:14;
  const H=A.order.length*rh+14,Y=i=>7+(i+.5)*rh;
  const cut=small?Math.max(288,Math.round(v.clientWidth*.91)):Math.round(Math.max(345,Math.min(990,v.clientWidth*.535)));
@@ -146,14 +150,23 @@ function compactHeader(v,s){
   tree();$('viewport').scrollLeft=l;$('viewport').scrollTop=t;
  })
 }
-document.addEventListener('click',ev=>{
- const toggle=ev.target.closest('[data-rowstyle]');
- if(!toggle)return;
- ev.stopImmediatePropagation();
- const old=$('viewport'),ratio=old.scrollTop/(currentScene?.H||1);
- tableMode=!tableMode;tree();
- $('viewport').scrollTop=ratio*(currentScene?.H||1)
-},true);
+function chooseHorizontal(next,keyboard){
+ if(vertical||!['detail','compact'].includes(next)||tableMode===(next==='detail'))return;
+ const view=$('viewport'),prev=currentScene;
+ // Keep the first visible participant and the seam between the tree and its labels.
+ const fraction=prev?view.scrollTop/(prev.H*zoom):0;
+ const seam=prev?prev.cut*zoom-view.scrollLeft:0;
+ const atRoot=view?.scrollLeft===0;
+ tableMode=next==='detail';
+ try{localStorage.setItem(horizontalPreference,next)}catch{}
+ tree();
+ const fresh=$('viewport');
+ if(prev&&currentScene){
+  fresh.scrollTop=fraction*currentScene.H*zoom;
+  fresh.scrollLeft=atRoot?0:Math.max(0,currentScene.cut*zoom-seam)
+ }
+ if(keyboard)main.querySelector('[data-rowstyle="'+next+'"]')?.focus({preventScroll:true})
+}
 
 function detailTree(A,v){
  const branch=A.startNode;
@@ -247,7 +260,11 @@ function tree(){
  let v=$('viewport'),s=vertical?(classic?classicTree:verticalTree)(A,v):horizontalTree(A,v);s.defs=vt.defs(A.order,s.flagSize);s.count=A.order.length;currentScene=s;ProjectPanel.adapt(s,v);
  v.innerHTML=(s.H0?makeSVG(s.W,s.H0,s.axis,zoom,'stickyTime'):'')+makeSVG(s.W,s.H,s.defs+s.body,zoom,'treeCanvas');
  if(vertical)v.scrollLeft=Math.max(0,(s.W*zoom-v.clientWidth)/2);
- if(s.compact)compactHeader(v,s);else if(s.H0)resizeHeaders(v.querySelector('.stickyTime'),s);
+ if(s.compact)compactHeader(v,s);
+ else if(s.H0){
+  resizeHeaders(v.querySelector('.stickyTime'),s);
+  if(!vertical&&v.clientWidth<680)v.scrollLeft=Math.max(0,s.cut*zoom-v.clientWidth*.29)
+ }
  gestureControls(v);routeList=[];routeCache=v.querySelectorAll('[data-ink]');
  if(highlight)paintRoute(highlight);
  main.insertAdjacentHTML?.('beforeend',(GeoPicker.selectedVillage()?Kin.view(active,true):'')+ProjectPanel.below(active))

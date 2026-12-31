@@ -1,7 +1,7 @@
 /* A capture owns its list of samples and an optional frozen viewport.
  * Full exports use a fresh layout. They never depend on an old tab's SVG. */
-const shotViews={horizontal:'Горизонтально',vertical:'Вертикально',classic:'Классический'};
-function liveView(){return vertical?(classic?'classic':'vertical'):'horizontal'}
+const shotViews={detail:'Горизонтальное · подробное',horizontal:'Горизонтальное · компактное',vertical:'Вертикальное · карточки',classic:'Вертикальное · классика'};
+function liveView(){return vertical?(classic?'classic':'vertical'):(tableMode?'detail':'horizontal')}
 function shotFilters(){
  const labels=GeoPicker.selection();
  if(query)labels.push('Поиск · '+query.slice(0,90));
@@ -55,8 +55,8 @@ function buildShot(spec,view=spec.view,visible=false){
   const layout=assemble(spec.rows,spec.rootKey,new Set(),false);
   if(!layout.rootNode||layout.order.length!==spec.rows.length||
      new Set(layout.order.map(r=>r.j)).size!==spec.rows.length)throw Error('Не удалось собрать выбранные образцы.');
-  const renderDiagram=view==='classic'?classicTree:view==='vertical'?verticalTree:horizontalTree;
-  scene=renderDiagram(layout,{clientWidth:view==='horizontal'?1536:540,exportScale:1});
+  const renderDiagram={classic:classicTree,vertical:verticalTree,detail:detailTree,horizontal:compactTree}[view];
+  scene=renderDiagram(layout,{clientWidth:['detail','horizontal'].includes(view)?1536:540,exportScale:1});
   scene.defs=vt.defs(layout.order,scene.flagSize)
  }
  const count=spec.rows.length,rootKey=spec.rootKey;
@@ -113,7 +113,7 @@ function openShot(kind='current',id=''){
  sheet('Снимок древа',`<section class="capturePanel">
  <div class="shotMeta" id="shotMeta"></div>
  ${specs.length>1?'<div class="shotControls" aria-label="Состав выборки">'+option('shotset','0','По фильтрам · '+specs[0].rows.length,true)+option('shotset','1','Вся группа · '+specs[1].rows.length,false)+'</div>':''}
- <div class="shotControls" aria-label="Вид древа">${Object.entries(shotViews).map(([v,n])=>option('shotview',v,n,state.view===v)).join('')}</div>
+ <div class="shotControls" role="group" aria-label="Вид древа" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">${Object.entries(shotViews).map(([v,n])=>option('shotview',v,n,state.view===v)).join('')}</div>
  ${specs[0].frame?'<div class="shotControls" aria-label="Область снимка">'+option('shotpart','all','Вся выборка',true)+option('shotpart','visible','Видимая часть',false)+'</div>':''}
  <div class="shotControls" aria-label="Формат файла">${['pdf','png','svg'].map(v=>option('shotformat',v,v.toUpperCase(),v==='pdf')).join('')}</div>
  <div id="snapState" role="status" aria-live="polite">Подготовка PDF…</div>
