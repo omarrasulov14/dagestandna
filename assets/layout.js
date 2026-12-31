@@ -54,7 +54,7 @@ function classicTree(A,v){
     if(r.summary)cards+=summaryRow(r,cursor,cy,cw,40,true);
     else{
      let b=z.rect(cursor,cy,cw,70,'#fff',4,'#cbded8',1,'rowfill')+z.rect(cursor,cy,3,70,n.color,1)+z.icon(r,cursor+7,cy+7);
-     b+=z.text(cursor+37,cy+15,iname(r)+z.mark(r),12,z.ink,1,'start',146)+z.text(cursor+37,cy+30,r.h,11,n.dark,r.big,'start',146)+z.text(cursor+9,cy+46,[r.clan,r.soc].filter(Boolean).join(' · ')||'—',11,z.muted,0,'start',171)+villageRow(r,cursor+9,cy+62,171,11.5);
+     b+=z.text(cursor+37,cy+15,iname(r)+z.mark(r),12,z.ink,1,'start',146)+z.text(cursor+37,cy+30,r.h,11,n.dark,r.big,'start',146)+societyCell(r,z.rect(cursor+9,cy+37,5,10,Community.color(r.loc.s[0]),2)+z.text(cursor+18,cy+46,[r.clan,r.soc].filter(Boolean).join(' · ')||'—',11,z.muted,0,'start',162))+villageRow(r,cursor+9,cy+62,171,11.5);
      cards+=z.action('person',r.j,r.h,b,z.desc(r),'person')
     }
     cy+=r.summary?44:74;H=Math.max(H,cy+13)

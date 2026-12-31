@@ -17,7 +17,7 @@ const vt={
  mark(){return ''},
  region(r){return r.vill||r.f2},
  extra(r){return r.l},
- desc(r){return [r.surname,r.h,r.clan,r.vill,r.av,r.soc,r.an,r.f2].filter(Boolean).join(' · ')},
+ desc(r){return [r.surname,r.h,r.clan,r.vill,r.av,r.soc,r.an,r.ethnic,r.f2].filter(Boolean).join(' · ')},
  badge(h,x,y,w,s,size=16){
   let n=N[h];return this.rect(x,y-16,w,32,n.light,8,n.color,1.15,'plate')+this.text(x+w/2,y+5.6,s,size,n.dark,1,'middle',w-8)
  },
@@ -36,7 +36,7 @@ function horizontalTree(A,v){
  let axis=z.rect(0,0,W,48,'#f3f8f8')+z.text(13,15,detail?'ДВЕ ШКАЛЫ  /  ЛЕТ НАЗАД':'ЛЕТ НАЗАД',11,z.muted,1),plot='',points='',names='';
  for(let t of ticks){axis+=z.text(X(t),36,number(t),13,z.muted,1,'middle');plot+=z.line('M'+X(t)+' 0V'+H,t===pivot&&detail?'#d69857':z.grid)}
  const nx=cols.name.x,nw=cols.name.w,endName=cols.place.x,regionW=cols.place.w,badgeX=cols.snp.x,ageX=cols.age.x+cols.age.w-3;
- const labels={clan:'ТУХУМ',family:'ФАМИЛИЯ',name:'СЕЛО',place:'ОБЩЕСТВО',snp:'СУБКЛАД',age:'ЛЕТ'};
+ const labels={clan:'ТУХУМ',family:'ФАМИЛИЯ',name:'СЕЛО',place:'ОБЩЕСТВО',snp:'СУБКЛАД',age:'ЛЕТ',eth:'ЭТНОНИМ'};
  for(let k of diagramOrder)axis+=z.text(k==='age'?ageX:cols[k].x,30,labels[k],12,z.muted,1,k==='age'?'end':'start',cols[k].w);
  plot+=z.edge(branch,`M0 ${Y(A.rootNode.mid)}H${PX(branch)}`);
  for(let [a,i,b,j,id]of A.edges)plot+=z.edge(b||a,`M${PX(a)} ${Y(i)}L${PX(b)} ${Y(j)}`,id,N[a].age==null||b&&N[b].age==null);
@@ -67,7 +67,8 @@ function horizontalTree(A,v){
   const [firstClan,...subClan]=(r.clan||'—').split(', ');
   row+=z.text(c0.x,y+(subClan.length?-3:5),firstClan,13.5,z.ink,0,'start',c0.w);
   if(subClan.length)row+=z.text(c0.x,y+15,subClan.join(', '),12.8,z.muted,0,'start',c0.w);
-  row+=cell(cols.family.x,cols.family.w,r.surname,'',1)+villageCell(r,nx,y,nw)+cell(endName,regionW,r.soc,r.an,0);
+  row+=cell(cols.family.x,cols.family.w,r.surname,'',1)+villageCell(r,nx,y,nw)+societyCell(r,z.rect(endName,y-9,6,18,Community.color(r.loc.s[0]),3)+cell(endName+12,regionW-12,r.soc,r.an,0));
+  row+=z.text(cols.eth.x,y+5,r.ethnic||'—',14,z.ink,0,'start',cols.eth.w);
   return z.action('person',r.j,r.h,row,z.desc(r),'person')+z.node(r.h,z.badge(r.h,badgeX,y,146,r.h+z.mark(r),16))+z.action('info',r.h,r.h,z.rect(cols.age.x-1,y-22,cols.age.w+2,44,'transparent')+z.text(ageX,y+5,number(n.age),15,n.dark,1,'end'),r.h+' · '+age(r.h))
  }).join('');
  return {W,cut,H,H0:48,axis,body:plot+points+names+rows}
@@ -95,7 +96,7 @@ function verticalTree(A,v){
    if(!c.people)card(c,cx,cy);
    else for(let r of c.people){
     if(r.summary){cards+=summaryRow(r,cursor,cy,cw,84);cy+=92;H=Math.max(H,cy+18);continue}
-    let content=z.rect(cursor,cy,cw,104,'white',10,n.color,1.3,'rowfill')+z.icon(r,cursor+11,cy+14)+z.text(cursor+46,cy+25,iname(r)+z.mark(r),15,z.ink,1,'start',209)+z.text(cursor+46,cy+45,r.h,13,n.dark,r.big,'start',210)+z.text(cursor+13,cy+65,r.clan||'—',13,z.ink,1,'start',242)+villageRow(r,cursor+13,cy+87,119,13)+z.text(cursor+139,cy+87,r.soc||r.f2,12,z.muted,0,'start',116);
+    let content=z.rect(cursor,cy,cw,104,'white',10,n.color,1.3,'rowfill')+z.icon(r,cursor+11,cy+14)+z.text(cursor+46,cy+25,iname(r)+z.mark(r),15,z.ink,1,'start',209)+z.text(cursor+46,cy+45,r.h,13,n.dark,r.big,'start',210)+z.text(cursor+13,cy+65,r.clan||'—',13,z.ink,1,'start',242)+villageRow(r,cursor+13,cy+87,119,13)+societyCell(r,z.rect(cursor+135,cy+77,5,13,Community.color(r.loc.s[0]),2)+z.text(cursor+145,cy+87,r.soc||r.f2,12,z.muted,0,'start',110));
     cards+=z.action('person',r.j,r.h,content,z.desc(r),'person');cy+=112;H=Math.max(H,cy+18)
    }
    cursor+=c.w+gap

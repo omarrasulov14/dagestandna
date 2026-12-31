@@ -70,7 +70,7 @@ const Relief3D=(()=>{
  }
  const tools=()=>'<div class="terrainDock">'+
  '<button data-land="tilt" aria-pressed="'+(flat&&on)+'">'+(flat&&on?'3D-рельеф ✓':'3D-рельеф')+'</button>'+
- '<button data-land="soc" aria-pressed="'+Community.enabled()+'">Общества</button>'+
+ '<button data-land="soc" aria-pressed="'+Community.enabled()+'">'+(Community.enabled()?'Цвета обществ ✓':'Цвета обществ')+'</button>'+
  (flat&&on?'<button data-land="settings" title="Наклон и высота гор" aria-label="Наклон и высота гор">⛰</button>':'')+
  '<section id="pitchBox" hidden><label>Наклон <b id="pitchAngle">'+tilt+'°</b><input type="range" min="10" max="60" value="'+tilt+'" data-surface="angle"></label><label>Рельеф <b id="pitchFactor">×'+boost+'</b><input type="range" min="0.5" max="3" step="0.1" value="'+boost+'" data-surface="boost"></label><small>Высота по модели. Масштабная линейка действует по горизонтали.</small></section></div>';
  document.addEventListener('input',ev=>{

@@ -2,9 +2,9 @@
 const ProjectPanel=(()=>{
  const ref=FT_REFERENCE.by;
  function headline(h,rows){
-  return '<div class="projectHeader"><div><div class="eyebrow">DAGESTAN DNA · АВАРСКИЙ РАЗДЕЛ</div><h1>'+e(h===base?'Древо отцовских линий':h)+'</h1></div><div class="projectMetrics">'+
+  return '<div class="projectHeader"><div><div class="eyebrow">DAGESTAN DNA · АВАРСКИЙ РАЗДЕЛ</div><h1>'+e(GeoPicker.labels()||(h===base?'Древо отцовских линий':h))+'</h1></div><div class="projectMetrics">'+
    [['Образцы',rows.length],['Сёла',geoIds('v',rows).length],['Субклады',new Set(rows.map(r=>r.h)).size]].map(([k,v])=>'<span>'+k+'<b>'+number(v)+'</b></span>').join('')+
-   btn('tab','stat','FTDNA Stat ↗','ftLink')+'</div></div>'
+   btn('geodetail',GeoPicker.selectedVillage()||GeoPicker.selectedSociety()||'all','Статистика','ls-stat')+btn('tab','stat','FTDNA Stat ↗','ftLink')+'</div></div>'
  }
  function source(){
   return '<p class="ftSource">'+link('https://ftdnastat.github.io/data/','FTDNA Stat · '+FT_REFERENCE.date)+' · '+link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+' · Данные FamilyTreeDNA. Из '+number(FT_REFERENCE.total)+' узлов справочника извлечена статистика для '+number(Object.keys(ref).length)+' узлов проекта. Числа включают потомков, если не указано иное. Big Y входит в общее число тестов. Группы с общими потомками не суммируются. Доли выборки не описывают население села.</p>'
@@ -43,11 +43,13 @@ const ProjectPanel=(()=>{
  }
  let last='',manual=false;
  function adapt(s,v){
-  const key=[vertical,classic,branch,active.length,innerWidth<620,Math.round(v.clientWidth/120)].join('/');
+  const key=[vertical,classic,branch,Interface.size(),active.length,innerWidth<620,Math.round(v.clientWidth/120)].join('/');
   if(key!==last){last=key;manual=false}
   if(!manual&&v.clientWidth>0){
    const ratio=(v.clientWidth-4)/s.W;
-   zoom=Math.min(1.05,Math.max(vertical ? .78 : innerWidth<620 ? .8 : .71,ratio));
+   const size=Interface.size();
+   const baseScale=size==='large'?1.32:size==='dense'?.90:1.10;
+   zoom=Math.max(baseScale,Math.min(baseScale+.08,ratio));
   }
   const label=document.querySelector('[data-zoom="0"]');if(label)label.textContent=Math.round(zoom*100)+' %'
  }
@@ -76,3 +78,39 @@ document.addEventListener('DOMContentLoaded',()=>{
  jump.onchange=()=>{const k=jump.value;jump.value='';if(k)nav.querySelector('[data-tab="'+k+'"]')?.click()};
  nav.after(jump)
 });
+
+const Interface=(()=>{
+ const sizes={dense:'Компактный · 90 %',normal:'Увеличенный · 110 %',large:'Крупный · 132 %'};
+ let density='normal';
+ try{const saved=localStorage.getItem('dd-density');if(Object.hasOwn(sizes,saved))density=saved}catch{}
+ const apply=()=>document.documentElement?.setAttribute('data-density',density);
+ apply();
+ document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-sizeui],[data-dens]');if(!b)return;
+  ev.stopImmediatePropagation();
+  if('sizeui'in b.dataset)return sheet('Размер интерфейса','<p>Размер текста, кнопок и начальный масштаб древа</p>'+Object.keys(sizes).map(k=>btn('dens',k,sizes[k]+(density===k?'  ✓':''),'pathrow')).join('')+'<p>Масштаб самого древа можно менять отдельно кнопками − и + или жестом двумя пальцами.</p>');
+  if(!Object.hasOwn(sizes,b.dataset.dens))return;
+  density=b.dataset.dens;apply();try{localStorage.setItem('dd-density',density)}catch{}
+  closeSheet();render()
+ },true);
+ return {size:()=>density}
+})();
+
+// A complete ethnonym is a single filter, even when it contains a hyphen.
+const EthnicFilter=(()=>{
+ const aliases=new Map();
+ for(const label of GEO_INDEX.ethnicLabels)if(label){
+   aliases.set(norm(label),label);if(label.endsWith('-Avar'))aliases.set(norm(label.slice(0,-5)),label)
+ }
+ const exact=q=>aliases.get(norm(q));
+ const match=r=>{const val=exact(query);return !val||r.ethnic===val};
+ function select(){
+  const labels=[...new Set(R.map(r=>r.ethnic).filter(Boolean))].sort(sorted);
+  return '<label class="ethnicPick">Этноним <select id="ethnicPick" aria-label="Фильтр по этнониму"><option value="">Все этнонимы</option>'+labels.map(v=>'<option '+(v===exact(query)?'selected':'')+' value="'+e(v)+'">'+e(v)+'</option>').join('')+'</select></label>'
+ }
+ document.addEventListener('change',ev=>{
+  if(ev.target.id!=='ethnicPick')return;
+  query=q.value=ev.target.value;geoUpdate()
+ });
+ return {match,select}
+})();
