@@ -1,57 +1,56 @@
 #!/usr/bin/env python3
-"""Build a standalone public copy, using only the verified public repository."""
-import sys
-sys.dont_write_bytecode=True
-import base64, hashlib, re
+"""Build a downloadable snapshot of the published atlas. No authentication or local profile input."""
+import base64, hashlib, json, re, sys, urllib.request
 from pathlib import Path
+sys.dont_write_bytecode=True
 import check_release
 P=check_release.ROOT
+HOST='https://dagestan-dna-atlas.rasulovomar789656.chatgpt.site'
+
+def get(path):
+    with urllib.request.urlopen(HOST+path, timeout=60) as r:
+        if r.url!=HOST+path:raise ValueError('Неожиданный адрес ответа')
+        return r.read(25000000)
 
 def web_copy():
     check_release.run(False)
+    data=json.loads(get('/api/atlas.json'))
+    if set(data)!={'samples','tree','rev'} or not data['tree'].get('CT-M168') or not data['samples']['groups']:raise ValueError('Выборка недоступна')
+    for card in data['samples']['villages'].values():
+        photo=card.get('photo') or ''
+        if re.fullmatch('/photos/v[0-9]+[.]jpg',photo):
+            image=get(photo)
+            if image.startswith(b'\xff\xd8'):fmt='jpeg'
+            elif image.startswith(b'\x89PNG\r\n\x1a\n'):fmt='png'
+            else:raise ValueError('Фото не загружено')
+            card['photo']='data:image/'+fmt+';base64,'+base64.b64encode(image).decode()
     html=(P/'index.html').read_text('utf8')
-    policies=[]
-    def script(match):
-        extra=''
-        source=(P/match[1].split('?')[0]).read_text('utf8').replace('</script',r'<\/script')
-        if match[1].split('?')[0] in ('assets/samples.js','assets/dem-data.js','assets/mvt-data.js','assets/earth.js','assets/fonts.js'):
-            data=re.fullmatch(r'const ([A-Z_a-z]+)\s*=\s*(.+?);?\s*',source,re.S)
-            if data:
-                import json
-                name,body=data.groups()
-                json.loads(body)
-                extra='<script type="application/json" id="data-'+name+'">'+body.replace('<',r'\u003c')+'</script>'
-                source='const '+name+'=JSON.parse(document.getElementById("data-'+name+'").textContent);document.getElementById("data-'+name+'").remove();'
-        policies.append("'sha256-"+base64.b64encode(hashlib.sha256(source.encode()).digest()).decode()+"'")
-        return extra+'<script>'+source+'</script>'
-    def style(match):
-        return '<style>'+(P/match[1].split('?')[0]).read_text('utf8')+'</style>'
-    html=re.sub(r'<link rel="stylesheet" href="([^"]+)">',style,html)
-    html=re.sub(r'<script src="([^"]+)"></script>',script,html)
+    modules=re.search('data-modules="([a-z0-9 -]+)"',html)[1].split()
+    html=html[:html.index('<script src=')].replace(' · Онлайн',' · Снимок').replace('connect-src '+HOST,"connect-src 'none'")
+    html=html.replace('Получаем актуальный выпуск Dagestan DNA…','Открываем сохранённую копию Dagestan DNA…')
     logo=base64.b64encode((P/'assets/dagestan-dna.png').read_bytes()).decode()
-    html=html.replace('url("dagestan-dna.png")','url("data:image/png;base64,'+logo+'")')
-    html=html.replace("script-src 'self'","script-src "+' '.join(policies))
-    if '<script src="assets/' in html or '<link rel="stylesheet"' in html or len(policies)!=html.count('<script>'):
-        raise ValueError('Не все ресурсы встроены в HTML.')
-    lic='\n'.join(f.read_text('utf8') for f in sorted((P/'licenses').glob('*')) if f.name in ['FONT-LICENSE.txt','LICENSE-flags.txt','jspdf.LICENSE'])
-    # jsPDF includes its own closing HTML tags in string literals. Append
-    # licences only before the final document end, never inside a script.
-    body, last, tail = html.rpartition('</body></html>')
-    if not last or tail.strip():
-        raise ValueError('Не найден конец HTML.')
-    result=body+'<!-- '+lic.replace('--','—')+' -->\n'+last+tail
-    scripts=re.findall(r'<script>(.*?)</script>',result,re.S)
-    hashes=["'sha256-"+base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()+"'" for s in scripts]
-    if hashes != policies or "script-src "+' '.join(hashes) not in result:
-        raise ValueError('Изменился код при упаковке HTML.')
-    return result
+    def style(m):
+        return '<style>'+(P/m[1].split('?')[0]).read_text().replace('url("dagestan-dna.png")','url("data:image/png;base64,'+logo+'")')+'</style>'
+    html=re.sub(r'<link rel="stylesheet" href="([^"]+)">',style,html)
+    payload=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+    html+='<script type="application/json" id="snapshot">'+payload+'</script>'
+    def read(name):
+        return (P/('assets/'+name+'.js')).read_text().replace('</script',r'<\/script')
+    parts=[read('startup'),read('tree-data'),"const snapshotData=validateAtlas(JSON.parse(document.getElementById('snapshot').textContent)),SAMPLE_COUNTS=snapshotData.samples,SNP_TREE=snapshotData.tree;"]
+    parts += [read(name) for name in modules]
+    parts.append("document.dispatchEvent(new Event('dna:ready'));")
+    hashes=["'sha256-"+base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()+"'" for s in parts]
+    html=html.replace("script-src 'self'","script-src "+' '.join(hashes))
+    html+=''.join('<script>'+s+'</script>\n' for s in parts)
+    for f in sorted((P/'licenses').glob('*')):
+        html+='<!-- '+f.read_text().replace('--','—')+' -->\n'
+    return html+'</body></html>'
 
 if __name__=='__main__':
     dest=P.parent/'Dagestan-DNA.html'
     try:
-        data=web_copy()
-        with dest.open('xb') as f:f.write(data.encode())
+        result=web_copy()
+        with dest.open('xb') as f:f.write(result.encode())
         print('Сохранено',dest)
-    except FileExistsError:
-        sys.exit('Переместите старый Dagestan-DNA.html в другую папку. Его содержимое не изменено.')
-    except (ValueError,OSError) as exc:sys.exit('СТОП. '+str(exc))
+    except FileExistsError:sys.exit('Переместите старый Dagestan-DNA.html. Он не был изменён.')
+    except (ValueError,OSError) as exc:sys.exit('Остановка. '+str(exc))

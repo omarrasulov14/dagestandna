@@ -70,7 +70,7 @@ const ProjectPanel=(()=>{
  return {headline,stats,below,world,adapt,nav,manual:()=>manual=true}
 })();
 
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('dna:ready',()=>{
  const nav=$('nav');if(!nav||!nav.parentElement||typeof tabs==='undefined')return;
  if(nav.parentElement.querySelector('.navAll'))return;
  const jump=document.createElement('select');jump.className='navAll';jump.setAttribute('aria-label','Перейти в раздел');

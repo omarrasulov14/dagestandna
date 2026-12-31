@@ -2,45 +2,21 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://dagestan-dna-atlas.rasulovomar789656.chatgpt.site data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src https://dagestan-dna-atlas.rasulovomar789656.chatgpt.site; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="description" content="Аварцы и андо-цезские группы. Древо Dagestan DNA. Ветви, даты и места происхождения образцов проекта.">
-<title>Dagestan DNA · Древо и фамилии · v8.6</title>
-<link rel="stylesheet" href="assets/style.css?v=86">
-<link rel="stylesheet" href="assets/skin.css?v=86"><meta name="color-scheme" content="light"><link rel="stylesheet" href="assets/ordering.css?v=86"><link rel="stylesheet" href="assets/localities.css?v=86"><link rel="stylesheet" href="assets/atlas.css?v=86"><link rel="stylesheet" href="assets/studio.css?v=86"></head>
+<title>Dagestan DNA · Древо и фамилии · v8.6 · Онлайн</title>
+<link rel="stylesheet" href="assets/style.css?v=86online1">
+<link rel="stylesheet" href="assets/skin.css?v=86online1"><meta name="color-scheme" content="light"><link rel="stylesheet" href="assets/ordering.css?v=86online1"><link rel="stylesheet" href="assets/localities.css?v=86online1"><link rel="stylesheet" href="assets/atlas.css?v=86online1"><link rel="stylesheet" href="assets/studio.css?v=86online1"><link rel="stylesheet" href="assets/footer.css?v=86online1"></head>
 <body>
 <header><button class="logo" data-reset aria-label="К началу древа"><span aria-hidden="true" class="ddSeal"></span><span>Dagestan <strong class="accentDNA">DNA</strong><small>АТЛАС Y-ДНК</small></span></button>
 <nav id="nav"></nav><div class="top-end"><button class="textSize" aria-label="Размер интерфейса" title="Размер интерфейса" data-sizeui="">Аа</button><span class="version">АВАРСКИЙ РАЗДЕЛ</span><button class="icon" data-help title="Методика и источники" aria-label="Методика и источники">?</button></div></header>
 <section class="bar" id="bar"><div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" autocomplete="off" placeholder="Фамилия, тухум, SNP" aria-label="Поиск по фамилии, тухуму, этнониму, месту или SNP"><kbd>/</kbd></div><div class="geoWrap" id="geo-v"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg><input id="find-v" type="search" role="combobox" aria-label="Село" aria-autocomplete="list" aria-expanded="false" aria-controls="list-v" autocomplete="off" placeholder="Село" spellcheck="false"><button type="button" class="clearGeo" aria-label="Очистить фильтр «Село»" hidden>×</button><div class="geoList" id="list-v" role="listbox" aria-label="Село" hidden></div></div><div class="geoWrap" id="geo-s"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><input id="find-s" type="search" role="combobox" aria-label="Общество" aria-autocomplete="list" aria-expanded="false" aria-controls="list-s" autocomplete="off" placeholder="Общество" spellcheck="false"><button type="button" class="clearGeo" aria-label="Очистить фильтр «Общество»" hidden>×</button><div class="geoList" id="list-s" role="listbox" aria-label="Общество" hidden></div></div><div class="filters" id="filters"></div><select id="branch" aria-label="Фильтр по ветви"></select><button data-reset aria-label="Сбросить" class="reset">Сбросить</button></section>
 <div id="trail"></div>
-<main id="main"><div style="padding:28px;color:#114437;background:#fff"><b>Открываем Dagestan DNA…</b><p>Если древо не появилось, сохраните файл целиком с расширением .html и откройте его в браузере Chrome, Safari, Firefox или Edge. В режиме предпросмотра скрипты могут быть отключены.</p><noscript>Включите JavaScript для работы древа и карты.</noscript><p id="bootError" role="alert"></p></div></main>
+<main id="main"><div style="padding:28px;color:#114437;background:#fff"><b id="dnaLoad">Получаем актуальный выпуск Dagestan DNA…</b><p><a href="https://dagestan-dna-atlas.rasulovomar789656.chatgpt.site/">Открыть атлас напрямую</a></p><button hidden id="dnaRetry" type="button">Повторить</button><noscript>Включите JavaScript для работы древа и карты.</noscript><p id="bootError" role="alert"></p></div></main>
 <dialog id="modal"><div class="dhead"><h2 id="modalTitle"></h2><button class="icon" data-close aria-label="Закрыть">×</button></div><div id="body"></div></dialog>
 <div id="hint" hidden></div><div id="toast" role="status" hidden></div>
-<script src="assets/startup.js?v=86"></script>
-<script src="assets/tree-data.js?v=86"></script>
-<script src="assets/samples.js?v=86"></script>
-<script src="assets/regions.js?v=86"></script>
-<script src="assets/earth.js?v=86"></script>
-<script src="assets/ordering.js?v=86"></script>
-<script src="assets/gazetteer.js?v=86"></script><script src="assets/localities.js?v=86"></script><script src="assets/bootstrap.js?v=86"></script>
-<script src="assets/base.js?v=86"></script>
-<script src="assets/jspdf.js?v=86"></script>
-<script src="assets/fonts.js?v=86"></script>
-<script src="assets/layout.js?v=86"></script>
-<script src="assets/columns.js?v=86"></script>
-<script src="assets/tree.js?v=86"></script>
-<script src="assets/controls.js?v=86"></script>
-<script src="assets/map.js?v=86"></script>
-<script src="assets/dem-data.js?v=86"></script>
-<script src="assets/mvt-data.js?v=86"></script>
-<script src="assets/terrain.js?v=86"></script>
-<script src="assets/atlas.js?v=86"></script>
-<script src="assets/print.js?v=86"></script>
-<script src="assets/snapshot.js?v=86"></script>
-<script src="assets/str.js?v=86"></script>
-<script src="assets/community.js?v=86"></script>
-<script src="assets/relief.js?v=86"></script>
-<script src="assets/refstat.js?v=86"></script>
-<script src="assets/project.js?v=86"></script>
-<script src="assets/hypothesis.js?v=86"></script>
-<script src="assets/app.js?v=86"></script>
+<script src="assets/startup.js?v=86online1"></script>
+
+<script src="assets/tree-data.js?v=86online1"></script>
+<script id="dnaLoader" data-modules="regions earth ordering gazetteer localities bootstrap base jspdf fonts layout columns tree controls map dem-data mvt-data terrain atlas print snapshot str community relief refstat project hypothesis app footer" src="assets/samples.js?v=86online1"></script>
 </body></html>
