@@ -1,0 +1,20 @@
+.dna-end{color:#19392f;background:#f6f9f7;border-top:1px solid #dfe8e3;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:block;width:100%;margin-top:42px;flex:none;text-align:left;clear:both}
+.dna-end .de-inner{max-width:1640px;margin:auto;display:grid;grid-template-columns:1.3fr 1fr 1.15fr 1fr 1.4fr 1.2fr;gap:26px;padding:52px 4vw 45px}
+.dna-end section{padding:0;background:none;margin:0;min-width:0;border:0;box-shadow:none}
+.dna-end h2{color:#123d32;font:750 14px/1.4 inherit;font-size:14px;font-weight:720;letter-spacing:.055em;text-transform:uppercase;margin:0 0 15px}
+.dna-end button,.dna-end a{display:block;color:#2e4a42;font-size:16px;line-height:1.45;text-align:left;background:none;border:0;text-decoration:none;padding:7px 0;margin:0;overflow-wrap:anywhere;white-space:normal;box-shadow:none;font-weight:460;min-height:36px;border-radius:0;cursor:pointer}
+.dna-end button:hover,.dna-end a:hover{color:#00734d;text-decoration:underline;text-underline-offset:4px}
+.dna-end .de-brand{font-size:15px;color:#507065;line-height:1.6}
+.dna-end .de-brand strong{display:block;font-size:21px;color:#103d32;letter-spacing:-.7px;margin:6px 0 11px}
+.dna-end .de-brand b{color:#117553}
+.dna-end .ddSeal{display:block;width:56px;height:56px;box-sizing:border-box;border-radius:50%;background:#063828 url("dagestan-dna.png") center/92% no-repeat}
+.de-copy{border-top:1px solid #d8e4de;text-align:center;padding:20px 10px 24px;font-size:14px;color:#3a594d}
+.dna-note{background:white;color:#133b30;width:min(490px,92vw);padding:26px;border:0;border-radius:16px;margin:auto;font:16px/1.6 system-ui}
+.dna-note h2{font-size:22px;margin:0 0 13px}.dna-note form{float:right}.dna-note form button{background:#edf4ef;color:#194536;border:0;font-size:20px;padding:3px 11px;cursor:pointer;border-radius:22px}
+.dna-note::backdrop{background:#06292080}
+body:has(main.map):has(.dna-end){height:auto;min-height:100dvh;overflow-y:auto}
+body:has(.dna-end) #main.map{min-height:74dvh;flex:none}
+body:has(.dna-end) main#stage.atlas{flex:none;height:calc(100dvh - 65px);width:100%}
+body:has(#stage.atlas):has(.dna-end){height:auto;overflow:auto}
+@media(max-width:1180px){.dna-end .de-inner{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:32px}}
+@media(max-width:660px){.dna-end .de-inner{grid-template-columns:repeat(2,minmax(0,1fr));padding:30px 19px;gap:24px 18px}.dna-end .de-brand{grid-column:1/-1}.dna-end .ddSeal{float:left;margin-right:15px}.dna-end .de-brand strong{margin:0}.dna-end .de-brand br{display:none}.dna-end .de-brand br:after{content:" "}.dna-end button,.dna-end a{font-size:15px;padding:6px 0}.dna-end h2{margin-bottom:7px;font-size:13px}}
