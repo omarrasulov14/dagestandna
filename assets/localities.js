@@ -13,13 +13,31 @@ const GeoPicker=(()=>{
   return [id,{ru,av,extra,tokens,all:tokens.join(' ')}]
  }));
  let villageSoc={};
- function configure(ss={},vs={}){
+ // Keep source membership distinct from the user-editable hierarchy.
+ const original={...GEO_INDEX.parents},defaults={...original,s13:'s33'};
+ function chain(k,links=GEO_INDEX.parents){
+  const out=[],seen=new Set();
+  while(k&&opts[k]&&!seen.has(k)){seen.add(k);out.push(k);k=links[k]}
+  return out
+ }
+ function direct(ids,links=original){
+  const list=[...new Set(ids.filter(k=>opts[k]&&k[0]==='s'))];
+  return list.filter(k=>!list.some(j=>j!==k&&chain(j,links).includes(k)))
+ }
+ function expand(ids){return [...new Set(ids.flatMap(k=>chain(k)))]}
+ function configure(ss={},vs={},parents={}){
   villageSoc=vs;
   for(let id of Object.keys(opts))if(id[0]==='s')delete opts[id];
   for(let id of new Set([...Object.keys(GEO_INDEX.s),...Object.keys(ss)])){
    const orig=GEO_INDEX.s[id]||[],ru=ss[id]?.ru||orig[0],av=ss[id]?.av||orig[1];
-   const tokens=[ru,av,...orig].filter(Boolean).map(fold);
+   const tokens=[ru,av,...orig,...(id==='s13'?['Jar','Djar']:id==='s33'?['Tsor','Tzor']:[])].filter(Boolean).map(fold);
    opts[id]={ru,av,tokens,all:tokens.join(' ')}
+  }
+  const links={...defaults,...parents};
+  GEO_INDEX.parents=Object.fromEntries(Object.entries(links).filter(([k,u])=>opts[k]&&opts[u]&&k[0]==='s'&&u[0]==='s'));
+  for(const k in GEO_INDEX.parents){
+   const path=chain(k);
+   if(GEO_INDEX.parents[path.at(-1)])throw Error('Циклическая связь обществ')
   }
  }
  function hit(k,str){
@@ -41,9 +59,8 @@ const GeoPicker=(()=>{
   r.socPlaces=manual||!known?r.loc.v:GEO_INDEX.anchors[r.geoKey];
   r.basis=r.socManual?'manual':GEO_INDEX.reason[r.geoKey]||(r.loc.s.length?'source':'unknown');
   r.ethnic=r.ethnic||'';
-  for(const k of [...r.loc.s]){
-   const u=GEO_INDEX.parents[k];if(u&&!r.loc.s.includes(u))r.loc.s.push(u)
-  }
+  r.directSoc=r.socManual?[...new Set(r.loc.s)]:direct(r.loc.s);
+  r.loc.s=expand(r.directSoc);
   r.area=GEO_INDEX.reg[reg]||'';
   r.words=fold([...r.loc.v,...r.loc.s].map(k=>[opts[k].all,GEO_INDEX.districts[k]||''].join(' ')).join(' '));
   return r
@@ -51,7 +68,7 @@ const GeoPicker=(()=>{
  function names(r,type,native=false){
   const values=r.loc[type].map(k=>opts[k][native?'av':'ru']);
   if(type==='v'&&r.move)return values.slice(0,2).join(' → ')+(values.length>2?' · '+values.slice(2).join(' · '):'');
-  return values.join(type==='s'&&GEO_INDEX.parents[r.loc.s[0]]===r.loc.s[1]&&r.loc.s.length===2?' › ':' · ')
+  return values.join(type==='s'&&r.loc.s.every((k,i)=>!i||GEO_INDEX.parents[r.loc.s[i-1]]===k)?' › ':' · ')
  }
  function pair(r,type){
   let ru=names(r,type),av=names(r,type,true);return av&&ru!==av?[ru,av]:[ru,'']
@@ -129,7 +146,7 @@ const GeoPicker=(()=>{
    document.addEventListener('pointerdown',x=>{if(!wrap.contains(x.target))close(f)})
   }
  }
- return {configure,selectedSociety:()=>chosen.s,selectedVillage:()=>chosen.v,fold,assign,names,pair,match,mount,clear,set,any,labels,selection,opts}
+ return {chain,direct,expand,defaults,configure,selectedSociety:()=>chosen.s,selectedVillage:()=>chosen.v,fold,assign,names,pair,match,mount,clear,set,any,labels,selection,opts}
 })();
 
 /* The gazetteer contains no participant identifiers. */

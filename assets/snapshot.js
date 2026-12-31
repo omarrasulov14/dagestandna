@@ -15,7 +15,7 @@ function currentShot(){
  const spec=shotSelection(active,branch,shotFilters());
  const v=tab==='tree'&&$('viewport');
  if(v&&currentScene&&v.clientWidth>0&&v.clientHeight>0){
-  spec.frame={scene:currentScene,k:zoom,width:v.clientWidth,height:v.clientHeight,left:v.scrollLeft,top:v.scrollTop,folds:folded.size};
+  spec.frame={scene:currentScene,k:zoom,width:v.clientWidth,height:v.clientHeight-(v.querySelector('.chronoKey')?.offsetHeight||0),left:v.scrollLeft,top:v.scrollTop,folds:folded.size};
  }
  return spec
 }
@@ -57,7 +57,7 @@ function buildShot(spec,view=spec.view,visible=false){
      new Set(layout.order.map(r=>r.j)).size!==spec.rows.length)throw Error('Не удалось собрать выбранные образцы.');
   const renderDiagram=view==='classic'?classicTree:view==='vertical'?verticalTree:horizontalTree;
   scene=renderDiagram(layout,{clientWidth:view==='horizontal'?1536:540,exportScale:1});
-  scene.defs=vt.defs(layout.order)
+  scene.defs=vt.defs(layout.order,scene.flagSize)
  }
  const count=spec.rows.length,rootKey=spec.rootKey;
  const label=spec.labels.join('  /  ');

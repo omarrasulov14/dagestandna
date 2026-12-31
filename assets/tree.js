@@ -13,7 +13,7 @@ const vt={
   return `<g data-${act}="${id}" data-ink="${h}" role="button" class="act ${role}" tabindex="0" aria-label="${e(caption)}"><title>${e(caption)}</title>${content}</g>`
  },
  edge(h,d,j=0,dash=false){let n=N[h];return this.line(d,n.color,j?1.5:2,`class="wire" data-ink="${h}" data-end="${j}"`,dash)},
- defs(rows){return '<defs>'+uniq(rows.filter(r=>!r.summary).map(r=>r.fl)).map(k=>`<image id="flag-${k}" width="26" height="26" xlink:href="${D.flags[k]}"/>`).join('')+'</defs>'},
+ defs(rows,sz=26){return '<defs>'+uniq(rows.filter(r=>!r.summary).map(r=>r.fl)).map(k=>`<image id="flag-${k}" width="${sz}" height="${sz}" xlink:href="${D.flags[k]}"/>`).join('')+'</defs>'},
  mark(){return ''},
  region(r){return r.vill||r.f2},
  extra(r){return r.l},
@@ -23,7 +23,139 @@ const vt={
  },
  node(h,s){return this.action('node',h,h,s,h+' · '+age(h)+' · '+N[h].cnt+' тест.','sn')}
 };
+/* Compact calendar tree. Same time coordinates and field order on screen and in print. */
+let tableMode=false,chosenLeaf=0;
 function horizontalTree(A,v){
+ if(tableMode)return detailTree(A,v);
+ const z=vt,small=!v.exportScale&&v.clientWidth<680,rh=small?34:24,fs=small?15:14;
+ const H=A.order.length*rh+14,Y=i=>7+(i+.5)*rh;
+ const cut=small?Math.max(288,Math.round(v.clientWidth*.91)):Math.round(Math.max(345,Math.min(990,v.clientWidth*.535)));
+ const start=21,end=cut-12,span=end-start,ref=2026;
+ const oldest=Math.max(1,...A.levels.map(a=>N[a.h].age||0));
+ const split=wideAxis&&oldest>9000,top=split?Math.ceil(oldest/5000)*5000:oldest;
+ const X=t=>Math.round((end-span*(split?(t<=2000?.46*t/2000:t<=8000?.46+.27*(t-2000)/6000:.73+.27*(t-8000)/(top-8000)):t/top))*10)/10;
+ const PX=h=>{if(!h)return end;while(h&&N[h].age==null)h=N[h].p;return h?X(Math.min(top,N[h].age)):start};
+ const dot=(x,y,r,c,stroke='none',sw=1,cl='')=>'<circle class="'+cl+'" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+ const measure=(s,size,bold=false)=>{const ctx=z.ctx??=document.createElement('canvas').getContext('2d');ctx.font=(bold?'bold ':'')+size+'px Arial';return Math.ceil(ctx.measureText(s).width)};
+ const buckets=[['#dc7209',D.admin?'Big Y':'Y-111'],['#117e58','Y-37 / Y-67'],['#bd3945',D.admin?'Другие с STR':'Y-12'],['#5d757e','Без STR']];
+ const idOf=r=>{
+  const count=(r.str||[]).filter(Boolean).length;
+  const panel=({11:12,20:25,30:37,58:67,102:111})[count];
+  const type=D.admin&&r.big?0:!D.admin&&panel===111?0:[37,67].includes(panel)?1:count?2:3;
+  const test=panel?panel+' STR':count?count+' полей STR':'';
+  return [type,D.admin&&r.big?['Big Y',test].filter(Boolean).join(' · '):test]
+ };
+ const subset=A.order.flatMap(r=>r.summary?[]:[r]);
+ const counts=[0,0,0,0];for(const r of subset)counts[idOf(r)[0]]++;
+ if(!D.admin&&subset.some(r=>{let [i,t]=idOf(r);return i===2&&t!=='12 STR'}))buckets[2][1]='Другие с STR';
+ const legend=buckets.map(([color,name],i)=>[color,name+' · '+counts[i]]).filter(([,label],i)=>counts[i]);
+ const chosen=subset.find(r=>r.j===chosenLeaf);
+ if(chosen)legend.push(['#ffd53d','Выбранный образец']);
+ let W=Math.max(cut+580,Math.floor(v.clientWidth)-4),plot='',nodes='',rows='',axis='',lx=18;
+ if(v.exportScale)for(const [color,label]of legend){
+  axis+=dot(lx,16,5.2,color)+z.text(lx+11,21,label,14,'#39575d');lx+=measure(label,14)+38
+ }
+ W=Math.max(W,lx+8);
+ const dy=v.exportScale?30:0,H0=dy+36;
+ const ticks=[];
+ function tick(t,caption,force=false){
+  if(t>top||t<0)return;
+  const x=X(t),w=measure(caption,13);
+  if(!force&&(x-w/2<3||ticks.some(([l,r])=>x-w/2<r+10&&x+w/2>l-10)))return;
+  ticks.push([x-w/2,x+w/2]);
+  axis+=z.text(x,dy+21,caption,13,'#386d70',0,'middle')+z.line('M'+x+' '+(dy+27)+'V'+H0,'#83a3a2',1);
+  plot+=z.line('M'+x+' 0V'+H,'#d7e3e3',1)
+ }
+ tick(0,'2026',true);
+ if(split){
+  for(const yr of [1500,1000,500,1])tick(ref-yr,yr===1?'1 н. э.':String(yr));
+  for(const yr of [2000,4000,6000,10000,20000,40000,60000,100000,200000,400000])tick(ref+yr-1,number(yr)+' до н. э.');
+  for(const t of [2000,8000])axis+=z.line('M'+(X(t)-4)+' '+(H0-2)+'L'+X(t)+' '+(H0-9)+'M'+X(t)+' '+(H0-2)+'L'+(X(t)+4)+' '+(H0-9),'#678887',1.25)
+ }else{
+  const step=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000,10000,20000,50000,100000,200000].find(n=>top/n<=span/(top>2025?97:57))||500000;
+  for(let yr=Math.floor(2025/step)*step;yr>=ref-top;yr-=step)tick(ref-yr,yr>0?String(yr):number(1-yr)+' до н. э.')
+ }
+ axis+=z.text(end+36,dy+21,small?'Год · '+A.startNode:'Год  /  '+A.startNode+'   ·   '+(split?'Переменный масштаб':'Единая шкала')+'   ·   '+A.order.length+' строк',13,'#45666a',1);
+ function wire(h,d,j=0,dash=false){return z.line(d,'#577276',1.25,'class="wire" data-ink="'+h+'" data-end="'+j+'"',dash)}
+ plot+=wire(A.startNode,'M0 '+Y(A.rootNode.mid)+'H'+PX(A.startNode));
+ for(const [a,i,b,j,id]of A.edges)plot+=wire(b||a,'M'+PX(a)+' '+Y(i)+'L'+PX(b)+' '+Y(j),id,N[a].age==null||b&&N[b].age==null);
+ for(const a of A.levels){
+  const h=a.h,n=N[h],x=PX(h),y=Y(a.mid);
+  if(a.lo===a.hi&&h!==A.startNode&&!a.rows.length)continue;
+  const r=a.lo===a.hi?3:4.7;
+  nodes+=z.node(h,dot(x,y,small?14:9,'transparent')+dot(x,y,r+1.4,'#dae5e7')+dot(x,y,r-1,'#93a9b0','#829da4',.65,'plate'))
+ }
+ const hit=(key,kind,label,body)=>'<g data-geodetail="'+key+'" class="vilLink" role="button" aria-label="'+e(kind+' '+label)+'" tabindex="0"><title>'+e(label)+'</title>'+body+'</g>';
+ for(const [i,r] of A.order.entries()){
+  const y=Y(i),h=r.h;
+  if(r.summary){
+   const label='＋  '+h+'  ·  '+r.n+'  ·  '+r.test;
+   rows+=z.action(r.locked?'fold':'info',h,h,z.rect(end+1,y-rh/2+1,W-end-8,rh-2,'#e6f4f0',4)+z.text(end+10,y+5,label,fs,'#105b50',1),label,'summary');continue
+  }
+  const [type,test]=idOf(r),[tone]=buckets[type],picked=r===chosen;
+  const ink=picked?'#1f2c2d':type===3?'#273b3d':tone;
+  const bold=picked||type!==3;
+  let x=end+32,fields='',idx=0;
+  function part(value,kind='',key='',boldText=bold){
+   if(!value||value==='—')return;
+   if(idx++&&!/^[›→] /.test(value)){fields+=z.text(x,y+5,'·',fs,ink,1);x+=11}
+   const size=measure(value,fs,true)+4;
+   let text=z.text(x,y+5,value,fs,ink,boldText);
+   if(kind){
+    text=z.rect(x-3,y-rh/2+1,size+5,rh-2,'transparent')+text;
+    if(kind==='node')text=z.node(key,text);
+    else if(kind==='info')text=z.action('info',key,key,text,age(key));
+    else text=hit(key,kind,value,text)
+   }
+   fields+=text;x+=size+4
+  }
+  if(D.admin)part(r.k,'','',true);
+  part(test);part(D.admin?r.n:r.surname||'Без фамилии','','',true);
+  part(r.clan);
+  for(const [j,key]of r.loc.v.entries())part((j===1&&r.move?'→ ':'')+geoName(key),'Село',key);
+  if(!r.loc.v.length)part(r.vill||r.f2);
+  for(const [j,key]of r.loc.s.entries())part((j&&GEO_INDEX.parents[r.loc.s[j-1]]===key?'› ':'')+geoName(key),'Общество',key);
+  part(r.ethnic);part(h+z.mark(r),'node',h,true);part(N[h].age!=null?'≈ '+age(h):'Без даты','info',h,false);
+  W=Math.max(W,x+14);
+  let fill=z.rect(end+7,y-rh/2+1,x-end-5,rh-2,picked?'#ffda36':'transparent',3,'none',1,'rowfill');
+  let mark=dot(end,y,small?14:9,'transparent')+dot(end,y,picked?7:type===3?3.2:5.1,picked?'#ffda36':tone,picked?'#293f3c':'#ffffff',picked?1.2:.6,'leafDot');
+  rows+=z.action('person',r.j,h,fill+mark+z.icon(r,end+10,y-9)+fields,z.desc(r),'person'+(picked?' chosenLeaf':''))
+ }
+ axis=z.rect(0,0,W,H0,'#ffffff')+axis+z.line('M0 '+(H0-1)+'H'+W,'#d6e0e1');
+ return {W,cut,H,H0,axis,body:plot+nodes+rows,compact:true,legend,flagSize:18}
+}
+function compactHeader(v,s){
+ v.classList.add('chronogram');
+ if(!document.getElementById('chronoStyle')){
+  const css=document.createElement('style');css.id='chronoStyle';
+  css.textContent='.chronogram .treeCanvas .wire.lit{stroke-width:2.6}.chronogram .treeCanvas .lit .rowfill{fill:#fff0a5;stroke:none}.chronogram .treeCanvas .chosenLeaf .rowfill{fill:#ffda36!important;stroke:none}.chronogram .treeCanvas .sn:hover .plate{fill:#197b6c}.chronogram .treeCanvas .sn:hover text,.chronogram .treeCanvas .vilLink:hover text{text-decoration:underline}';
+  document.head.append(css)
+ }
+ const items=s.legend.map(([c,t])=>'<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><i style="background:'+c+';width:10px;height:10px;border-radius:50%"></i>'+e(t)+'</span>').join('');
+ v.querySelector('.stickyTime').insertAdjacentHTML('beforebegin','<div class="chronoKey" style="position:sticky;top:0;left:0;z-index:5;display:flex;flex-wrap:wrap;gap:5px 18px;font:13px/1.35 Arial,sans-serif;color:#325359;align-items:center;padding:9px 14px;background:white;border-bottom:1px solid #e4ebea">'+items+'</div>');
+ const key=v.querySelector('.chronoKey');
+ const place=()=>{v.querySelector('.stickyTime').style.top=key.offsetHeight+'px'};
+ place();
+ if(typeof ResizeObserver!=='undefined'){const ob=new ResizeObserver(()=>{if(!v.isConnected)ob.disconnect();else place()});ob.observe(key)}
+ if(v.clientWidth<860)v.scrollLeft=Math.max(0,s.cut*zoom-Math.max(92,v.clientWidth*.36));
+ v.addEventListener('click',ev=>{
+  const p=ev.target.closest('[data-person]');
+  if(!p||ev.defaultPrevented||ev.target.closest('[data-node],[data-info],[data-geodetail]'))return;
+  chosenLeaf=+p.dataset.person;
+  const l=v.scrollLeft,t=v.scrollTop;
+  tree();$('viewport').scrollLeft=l;$('viewport').scrollTop=t;
+ })
+}
+document.addEventListener('click',ev=>{
+ const toggle=ev.target.closest('[data-rowstyle]');
+ if(!toggle)return;
+ ev.stopImmediatePropagation();
+ const old=$('viewport'),ratio=old.scrollTop/(currentScene?.H||1);
+ tableMode=!tableMode;tree();
+ $('viewport').scrollTop=ratio*(currentScene?.H||1)
+},true);
+
+function detailTree(A,v){
  const branch=A.startNode;
  const z=vt,{cells:cols,W,cut}=columnGrid(v.clientWidth),rh=54,H=rh*A.order.length+12;
  let start=45,end=cut-15,m=36;
@@ -110,25 +242,25 @@ function makeSVG(w,h,inner,k=1,cl=''){
 function tree(){
  let A=assemble(),group=Object.entries(D.keysColor).filter(([h])=>N[h].cnt&&active.some(r=>r.path.includes(h))&&(h.split('-')[0].length===1||h===branch));
  main.innerHTML=ProjectPanel.headline(branch,active)+toolbarView()+ProjectPanel.nav()+`<div id="viewport">${A.rootNode?'':empty()}</div>
- <div class="colorbar">${btn('palette','','Цвета ветвей','bare')}${group.map(([h,l])=>`<button data-pin="${h}" style="color:${N[h].dark};background:${N[h].light}" title="${h}"><i style="background:${N[h].color}"></i>${l}</button>`).join('')}<span>${vertical?'+N · скрытые узлы':'Лет назад · пунктир без датировки'}${''}</span></div>`;
+ <div class="colorbar">${btn('palette','','Цвета ветвей','bare')}${group.map(([h,l])=>`<button data-pin="${h}" style="color:${N[h].dark};background:${N[h].light}" title="${h}"><i style="background:${N[h].color}"></i>${l}</button>`).join('')}<span>${vertical?'+N · скрытые узлы':tableMode?'Лет назад · пунктир без датировки':'Годы · пунктир без датировки · цвет строк по легенде'}${''}</span></div>`;
  currentScene=null;if(!A.rootNode)return;
- let v=$('viewport'),s=vertical?(classic?classicTree:verticalTree)(A,v):horizontalTree(A,v);s.defs=vt.defs(A.order);s.count=A.order.length;currentScene=s;ProjectPanel.adapt(s,v);
+ let v=$('viewport'),s=vertical?(classic?classicTree:verticalTree)(A,v):horizontalTree(A,v);s.defs=vt.defs(A.order,s.flagSize);s.count=A.order.length;currentScene=s;ProjectPanel.adapt(s,v);
  v.innerHTML=(s.H0?makeSVG(s.W,s.H0,s.axis,zoom,'stickyTime'):'')+makeSVG(s.W,s.H,s.defs+s.body,zoom,'treeCanvas');
  if(vertical)v.scrollLeft=Math.max(0,(s.W*zoom-v.clientWidth)/2);
- if(s.H0)resizeHeaders(v.querySelector('.stickyTime'),s);
+ if(s.compact)compactHeader(v,s);else if(s.H0)resizeHeaders(v.querySelector('.stickyTime'),s);
  gestureControls(v);routeList=[];routeCache=v.querySelectorAll('[data-ink]');
  if(highlight)paintRoute(highlight);
  main.insertAdjacentHTML?.('beforeend',(GeoPicker.selectedVillage()?Kin.view(active,true):'')+ProjectPanel.below(active))
 }
 let routeList=[],routeCache;
 function paintRoute(h,j=0){
- for(let el of routeList)el.classList.remove('lit');routeList=[];
+ for(let el of routeList){el.classList.remove('lit');if(el.classList.contains('wire'))el.style.stroke=''}routeList=[];
  if(!h)return;
  let path=new Set(seq(h));
  for(let el of routeCache||[]){
   let k=el.dataset.ink;if(!path.has(k)&&(j||!(N[k]._route??=seq(k)).includes(h)))continue;
   if(j&&(+el.dataset.end&&+el.dataset.end!==j||el.dataset.person&&+el.dataset.person!==j))continue;
-  el.classList.add('lit');routeList.push(el)
+  el.classList.add('lit');if(currentScene?.compact&&el.classList.contains('wire'))el.style.stroke=N[h].color;routeList.push(el)
  }
 }
 function hoverRoute(x){

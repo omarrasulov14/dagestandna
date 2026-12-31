@@ -28,12 +28,12 @@ const Community=(()=>{
    const one=records.filter(r=>r.loc.v.length===1);
    if(one.length)records=one;
    const manual=D.villageSoc?.[id];
-   const home=rules.home[id]||[];
+   const home=GeoPicker.direct(rules.home[id]||[]);
    const raw=ordered(manual||[...home,...records.flatMap(r=>r.socManual?r.loc.s:home.length?[]:primary(r))]);
-   const options=raw.filter(k=>!raw.some(j=>rules.parents[j]===k));
+   const options=GeoPicker.direct(raw,rules.parents);
    fallback.set(id,options.length?options:['']);
    const rel=manual||[...home,...records.flatMap(r=>!r.socManual&&home.length&&r.loc.v.length>1?home:related(r))];
-   index.set(id,ordered([...rel,...rel.map(k=>rules.parents[k])]))
+   index.set(id,ordered(GeoPicker.expand(rel)))
   }
  }
  const ids=id=>fallback.get(id)||[''];
@@ -42,7 +42,7 @@ const Community=(()=>{
  const sites=(k,rows)=>geoIds('v',rows.filter(r=>r.loc.s.includes(k))).filter(id=>index.get(id)?.includes(k));
  function pin(a){
   const v=a.p.code,chosen=sel();
-  if(chosen&&index.get(v)?.includes(chosen)){const kids=ids(v).filter(k=>rules.parents[k]===chosen);return kids.length?kids:[chosen]}
+  if(chosen&&index.get(v)?.includes(chosen)){const kids=ids(v).filter(k=>GeoPicker.chain(k).slice(1).includes(chosen));return kids.length?kids:[chosen]}
   return ids(v)
  }
  function focusPins(a){
@@ -115,7 +115,7 @@ const Community=(()=>{
  function parentText(k){
   const par=rules.parents[k],kids=all().filter(i=>rules.parents[i]===k);
   if(!par&&!kids.length)return '';
-  return '<div class="socParent">'+(par?'Входит в объединение '+pill(par):'Включает '+kids.map(pill).join(' '))+'</div>'
+  return '<div class="socParent">'+[par?'Входит в '+GeoPicker.chain(k).slice(1).map(pill).join(' › '):'',kids.length?'Включает '+kids.map(pill).join(' '):''].filter(Boolean).join('<br>')+'</div>'
  }
  function card(k){
   const x=stats(k,active);
