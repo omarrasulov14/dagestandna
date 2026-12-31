@@ -33,7 +33,7 @@ function diagramPDF(visible=false,shot=buildShot(currentShot(),liveView(),visibl
    }
    if(type==='use'){
     let key=a.href.slice(6);
-    if(D.flags[key]&&x>=-26&&x<=rw&&y>=y0-26&&y<=y0+rh)doc.addImage(D.flags[key],'PNG',x*factor,y*factor,26*factor,26*factor,'flag-'+key,'FAST');
+    if(D.flags[key]&&x>=-26&&x<=rw&&y>=y0-26&&y<=y0+rh)doc.addImage(D.flags[key],'PNG',x*factor,y*factor,(scene.flagSize||26)*factor,(scene.flagSize||26)*factor,'flag-'+key,'FAST');
     continue
    }
    if(!c&&!st)continue;

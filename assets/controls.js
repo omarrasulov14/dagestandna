@@ -1,7 +1,7 @@
 /* Zoom operates on the two SVGs without rebuilding the DOM or losing the pointer anchor. */
 function scaleDiagram(k,clientX,clientY,dx=0,dy=0){ProjectPanel.manual();
  const v=$('viewport');if(!currentScene||!v||!Number.isFinite(k))return;
- const box=v.getBoundingClientRect(),x=clientX==null?v.clientWidth/2:clientX-box.left,y=clientY==null?v.clientHeight/2:clientY-box.top;
+ const box=v.getBoundingClientRect(),x=clientX==null?v.clientWidth/2:clientX-box.left,y=(clientY==null?v.clientHeight/2:clientY-box.top)-(v.querySelector('.chronoKey')?.offsetHeight||0);
  const ax=(v.scrollLeft+x-dx)/zoom,ay=(v.scrollTop+y-dy)/zoom;
  zoom=Math.max(.001,Math.min(6,k));
  for(const el of v.querySelectorAll('svg')){
@@ -58,7 +58,7 @@ function foldDialog(){
 }
 function toolbarView(){
  let sc=vertical?(classic?'Классический':'Карточки'):'Горизонтально';
- const tools=(vertical?'':btn('chartcols','','Столбцы','quiet'))+btn('foldmenu','','Ветви'+(folded.size?' · '+folded.size:''),'quiet')+btn('fit','','Вписать','quiet')+
+ const tools=(vertical?'':btn('rowstyle','',tableMode?'Компактное древо':'Таблица','quiet')+(tableMode?btn('chartcols','','Столбцы','quiet'):''))+btn('foldmenu','','Ветви'+(folded.size?' · '+folded.size:''),'quiet')+btn('fit','','Вписать','quiet')+
  (vertical?btn('expand','',showAllV?'Сжать уровни':'Все уровни','quiet'):btn('axis','',wideAxis?'Одна шкала':'Ближние ветви','quiet'))+
  btn('clickmode','',filterClick?'Клик · открыть':'Клик · подсветить','quiet')+(highlight?btn('markoff','','Снять выделение','chip'):'');
  return `<div class="treebar">
@@ -75,7 +75,7 @@ document.addEventListener('click',ev=>{
  if(!['skin','fold','foldin','foldmenu','parentnode','zoom','fit','bulk'].includes(a))return;
  ev.stopImmediatePropagation();
  if(a==='skin'){classic=b==='classic';tree()}
- if(a==='fit'&&currentScene){const v=$('viewport');scaleDiagram(Math.min((v.clientWidth-4)/currentScene.W,(v.clientHeight-5)/(currentScene.H+currentScene.H0)));v.scrollLeft=v.scrollTop=0}
+ if(a==='fit'&&currentScene){const v=$('viewport');scaleDiagram(Math.min((v.clientWidth-4)/currentScene.W,(v.clientHeight-5-(v.querySelector('.chronoKey')?.offsetHeight||0))/(currentScene.H+currentScene.H0)));v.scrollLeft=v.scrollTop=0}
  if(a==='zoom')scaleDiagram(b==='0'?1:zoom*(b==='+'?1.32:1/1.32));
  if(a==='parentnode'&&N[branch].p){const p=N[branch].p;folded.delete(p);focusBranch(p,'tree')}
  if(a==='foldmenu')foldDialog();

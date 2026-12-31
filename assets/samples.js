@@ -21,7 +21,7 @@ let SAMPLE_COUNTS, SNP_TREE;
     const sources=document.currentScript?.dataset.modules || document.getElementById('dnaLoader').dataset.modules;
     const scripts=sources.split(' ').map(name=>new Promise((resolve,reject)=>{
       const s=document.createElement('script');
-      s.src='assets/'+name+'.js?v=86online1';s.async=false;s.onload=resolve;s.onerror=reject;
+      s.src='assets/'+name+'.js?v=87society1';s.async=false;s.onload=resolve;s.onerror=reject;
       document.head.appendChild(s);
     }));
     await Promise.all(scripts);

@@ -1,6 +1,6 @@
 'use strict';
 // A display row is expanded from a count, never linked to an individual account.
-GeoPicker.configure(SAMPLE_COUNTS.societies,SAMPLE_COUNTS.villageSoc);
+GeoPicker.configure(SAMPLE_COUNTS.societies,SAMPLE_COUNTS.villageSoc,SAMPLE_COUNTS.parents);
 const D=(()=>{
  const N={},rows=[],places={},flags={},keysColor=GEO_INDEX.bands;
  for(const [fl,value] of Object.entries(REGIONS))flags[fl]=value[1];
