@@ -5,7 +5,7 @@ import argparse, re
 def valid_geo_code(label):
     if not isinstance(label,str) or not re.fullmatch(r'(?:v\d{1,3}(?:[>,]v\d{1,3}){0,6})?/!?(?:s\d{1,3}(?:,s\d{1,3}){0,5})?/(?:dag|az|ru|xx)',label):return False
     v,s,_=label.split('/');s=s.lstrip('!')
-    return all(1<=int(x[1:])<=174 and x!='v120' for x in re.split('[>,]',v) if x) and all(1<=int(x[1:])<=999 for x in s.split(',') if x)
+    return all(1<=int(x[1:])<=384 and x!='v120' for x in re.split('[>,]',v) if x) and all(1<=int(x[1:])<=999 for x in s.split(',') if x)
 def valid_markers(arr):
     return type(arr)==list and len(arr) in (0,102) and all(type(v)==str and (not v or re.fullmatch(r'[0-9]{1,3}(?:-[0-9]{1,3}){0,11}',v)) for v in arr)
 def valid_config(p):
@@ -61,44 +61,44 @@ MANIFEST = {
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     ".gitignore": "7e3aa47adecc33642cc3f89a59819740cfb09a6b26ceee6db63b7f9919623dff",
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "README.md": "29aa73a0656cfcb28538215642f199c89c6b0aed36bd4c87d6970893dc3b64ea",
-    "assets/app.js": "602897191f72bc520f0718212c53de8f074cca3c9012837b6b4381425a653ffa",
+    "README.md": "9c1689e914331289653505523199db94df687cea1ab375048dde583f60fba115",
+    "assets/app.js": "5055fdfc669bfa289ccfd32afaef89293a9446b6d61c93da08526516a205428c",
     "assets/atlas.css": "17dbd1e7137326a7615249c2950bf3c9db155d0efe0c23f7cdeab205a09e7372",
-    "assets/atlas.js": "4687265abe8a4661b26c115454f7319fdf0d523e6e92077c2c6442b88df884ae",
+    "assets/atlas.js": "b9f2456020b2945244e1b9e6ad8047491297f960f1388ef438d30212e703db81",
     "assets/base.js": "e97ac09476d2bb8b19d54353774253876ff3a7531d19f9f3c3c14977ce639d9a",
-    "assets/bootstrap.js": "abd16e571a3c0fd929ac78ea2bba612a970aa117828a73fc0bc89001f0b2e728",
-    "assets/columns.js": "95e3e35daed1c1db957ae0dd0b62399c50c10a6f8ce86ea14ca148aaeabd1e22",
-    "assets/community.js": "650c6277056df00604b121b65f7b5e185dc21563f5f9af7b40ca17628edb2325",
+    "assets/bootstrap.js": "7e34a6273a8dbe5c6ebe7988d5055a2355b2d33ec4887262e753fbaf9b20c7c1",
+    "assets/columns.js": "87f990548617f378865acc676bedab6fbbfb3958dd20db5fb37d42a953cdab19",
+    "assets/community.js": "08a9aa6fb5fca4c6ee53e30121d8c26356b146f087d92654b2284f9c2c9d02da",
     "assets/controls.js": "7437a0a791ad31fe8a367ac3ae00b63548b106286e11b42ed79bf5cc980af4f2",
     "assets/dagestan-dna.png": "a628e5dd538e7917f72ff8b12a1a0b089574fddb832c178bc3fc4d670252f692",
     "assets/dem-data.js": "ceb11575746b4de47e9f2440ac72f30d81fc31f2efab3c91db906351e29bbaab",
     "assets/earth.js": "31e0618804e3de15687b9b8c0a1e96b3f4b974f7879b49e7f01a028c36c9e0ca",
     "assets/fonts.js": "7073526077eb3cbf2aff2447f87f9bd1ca8d52b7b2d7f8624c24870d6ddc0520",
-    "assets/gazetteer.js": "277bab7a8e03b724b0f1069f3542da33fd17c9f3d99a0515871991cea5de46d6",
+    "assets/gazetteer.js": "48f0c149ea34da401ec634bc2f3f5a82a7d7ce3d113cee027a86ae4f16b46c44",
     "assets/hypothesis.js": "4db76b9c2337e6188a4892419ee3355021fd5ddf425184f36c53672ec830c8dd",
     "assets/jspdf.js": "c0edb0285ba69dafe12f6c0d0c672535bf31611a25d2af6d774b6b92cc00e499",
-    "assets/layout.js": "d275167d67bf02b655c1bcd3581c8ae337ee4bb239bc83a4c6ed09b1b3e1b77b",
+    "assets/layout.js": "497c1f720e66b4f71fc80ea6149811f67b31297abb6fcd17ec1c699fa281d44f",
     "assets/localities.css": "4fc48a4d8e0e65ec52b0a80eead6a7147bf30a95957be68bde729958a37d4e41",
-    "assets/localities.js": "c6fc066a8775e78483a92c3824d152444219e625aa75cc951bd07d133142dfa2",
-    "assets/map.js": "87d24e221a5eda974ea0fb93c75a8507b186bab0d62d3ff0108fcc36ea80c5b8",
+    "assets/localities.js": "be91b05caddbfc73ed3f9e0e7dd8acf0b4650ec5cf14dfd82599883eeb0e8baf",
+    "assets/map.js": "e57f172900841fde7439a1f14e30212a147caa3068aeeb38380269be5c83eca9",
     "assets/mvt-data.js": "9ce7faa809bfd9bb8e8e281e65fb7cddf9002a07c7c080a2b5910a37421843a0",
     "assets/ordering.css": "fd5dedf49071b10a94cbc64adb70b23ff9f25df940087f8d9596e86a57e87f31",
     "assets/ordering.js": "c60dc2b313f6f8fc59eace813a3afc79576de9884d496f7c47930d60e26b29b8",
     "assets/print.js": "3eb3d5d5e2aa290ffe8b1ee2963d3f8da04a6b4abb11512a4e02535bfdf972b8",
-    "assets/project.js": "641e1a0e4e2a764a57a8ff6abd24fbd1b2a37662dd49c1215c220544e32e3338",
+    "assets/project.js": "73a421880630e0add385f1c1c18a8409c2c04febda72a847ff64df9e822aa2cf",
     "assets/refstat.js": "82a483f9ac0a0733db06b02b0aa7e2a472a9ef85a092e525f4d762c1e1ad86aa",
     "assets/regions.js": "b31bfc9283c2424695fb9883c70ad8f50d6f4fe50d14789d27934f26538a6b8b",
-    "assets/relief.js": "112e5aea462cfa71ddebd73afc782f54a1aaebc1a55a8d5e7e16f629ebf2af02",
+    "assets/relief.js": "969f6a772f5cd21ccbbe7d9c963d5032132ff842531a764e77fb320376c434c0",
     "assets/skin.css": "4bbbf24079c3f5c53dcd66dfc37a670d912329296ea5925d2b680e0892e3f230",
     "assets/snapshot.js": "d56e3443897a5ef9cd0eaddc08af7e4d7385af4704007a713ff24221a814fc4f",
     "assets/startup.js": "73601be9300929d91adba164d1107a42a112106cf955eba7a68074d642b2f9f7",
     "assets/str.js": "a33b04b63083c58781eb9f21933ec11d8f2df99f5fab43988ac9f378e055a78b",
-    "assets/studio.css": "d2a913cebd974815391f92b21290ca6fc0dd0d513cd5c898f1e72f0009dff47c",
+    "assets/studio.css": "f84a47f1f6da2ab727de3e662d246829061e80caecce1538da9c3bd087a404d3",
     "assets/style.css": "e643c7c31a8469dc569640e3a50249f3b2ed3dac4390b735767527fbffe6b150",
     "assets/terrain.js": "a30f91b97fb8b810e5aa63fe31830d44708f72d251615ab7aa56fa82cd7e2e8c",
     "assets/tree-data.js": "31e60be97dc39e7ade93bac5a65e4adeb8476dbbba913fa26de5b8443c5464f0",
-    "assets/tree.js": "34c01c8decb882531be43bede37903b6cbeac5b55afcc15f04a5442927ddad25",
-    "index.html": "e1959e459353eec52d914d70c6457365623f6013cc342066ce0017def2e3e622",
+    "assets/tree.js": "eb0b0366eece1a41934d9bdf34e9a3bcc998e28cbccca5b7097a742f95869bef",
+    "index.html": "26a776e67bfbec6973f41c836e745c6aba6f353a7048452ff2f9025d7b7f3c84",
     "licenses/FONT-LICENSE.txt": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93",
     "licenses/LICENSE-flags.txt": "8f1195d55a2fd315a07d812328470ca9ba2abb78c8d317ff19619d5125e00cea",
     "licenses/jspdf.LICENSE": "dc388ec35ff463288cdde3588a36fd4ed12a45deff053243b37309acc9ef583b",
@@ -759,7 +759,7 @@ APPROVED_LABELS = set([
     "fde8892f99e800343bb5daa8ca7716dcd628aa1a9fe1d60c633f5746c72f88e8",
     "fe763ae10713f91c47fb63ac2231462cf8581c326e39d05c42e2aeb61dc322ee"
 ])
-SELF = "e2bcd17b4417ce1d730bfd6c47b0785745c47c95db46fb8a9ed1457eb9c316e9"
+SELF = "eeaf55c04bda50a44f5bb8b42bf2b3a4641c51dfa27c338f3562f21276a851a2"
 
 def check(ok, detail):
     if not ok:
@@ -826,15 +826,16 @@ def run(staged):
     data = parse(read(SNAPSHOT), "SAMPLE_COUNTS")
     check(type(data) is dict and set(data) == {"groups", "places", "villages", "societies", "villageSoc"} and valid_config(data), "Лишние поля в сводке.")
     cards=data['villages']
-    check(type(cards)==dict and set(cards)=={'v'+str(i) for i in range(1,175) if i!=120} and all(valid_card(card) for card in cards.values()),'Неверные карточки сёл.')
+    check(type(cards)==dict and set(cards)=={'v'+str(i) for i in range(1,385) if i!=120} and all(valid_card(card) for card in cards.values()),'Неверные карточки сёл.')
     places, groups = data["places"], data["groups"]
     check(type(places) is list and type(groups) is list and groups, "Неверная структура сводки.")
     hashed = [digest(canonical(p).encode()) for p in places]
     check(set(hashed) <= APPROVED_PLACES and len(set(hashed)) == len(places), "Неизвестная или повторная географическая запись.")
     used, seen, total, main = set(), set(), 0, 0
     for row in groups:
-        check(type(row) is list and len(row) == 8, "Лишнее поле в строке.")
-        snp, flag, points, count, label, surname, clan, strs = row
+        check(type(row) is list and len(row) == 9, "Лишнее поле в строке.")
+        snp, flag, points, count, label, surname, clan, strs, ethnic = row
+        check(ethnic in ['', 'Avar', 'Andi-Avar', 'Karata-Avar', 'Chamalal-Avar', 'Tindi-Avar', 'Khvarshi-Avar', 'Bagvalal-Avar', 'Bezhta-Avar', 'Tsez-Avar', 'Akhvakh-Avar'], "Недопустимый этноним")
         check(type(strs)==list and len(strs)==count and all(valid_markers(x) for x in strs),"Проверьте значения STR.")
         check(clan=="" or valid_clan(clan),"Недопустимый формат тухума.")
         check(surname == "" or valid_surname(surname), "Недопустимый формат фамилии.")
@@ -843,7 +844,7 @@ def run(staged):
         check(type(points) is list and all(type(i) is int and 0 <= i < len(places) for i in points)
               and points == sorted(set(points)), "Неверные ссылки на географию.")
         check(type(count) is int and 1 <= count <= 100000, "Неверное количество.")
-        key = (snp, flag, tuple(points), label, surname, clan)
+        key = (snp, flag, tuple(points), label, surname, clan, ethnic)
         check(key not in seen, "Повторная строка сводки.")
         seen.add(key)
         used.update(points)
@@ -854,7 +855,7 @@ def run(staged):
                 break
             snp = tree[snp][0]
     check(used == set(range(len(places))) and total <= 100000, "Лишние точки или превышен лимит записей.")
-    check(groups == sorted(groups, key=lambda g: (g[0],g[1],g[2],g[4],g[5],g[6])), "Порядок групп отличается от формата сводки.")
+    check(groups == sorted(groups, key=lambda g: (g[0],g[1],g[2],g[4],g[5],g[6],g[8])), "Порядок групп отличается от формата сводки.")
     check(main == total, "Обнаружена запись вне общего древа.")
     print(f"OK · файлов {len(files)} · образцов {total} · под корнем CT-M168 {main} · карточек {len(cards)} · с координатами {sum(p['lat'] is not None for p in cards.values())}")
 
