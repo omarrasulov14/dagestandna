@@ -23,9 +23,9 @@ function surnameKey(s){
  const roman={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
  return Array.from(String(s).toLowerCase(),x=>roman[x]??x).join('').replace(/dzh|dj|j/g,'dj').replace(/kh/g,'h').replace(/ye/g,'e').replace(/ei/g,'ey').replace(/[-’']/g,'')
 }
-for(const r of R){r.vals=r.str.filter(Boolean).length;r.famKey=surnameKey(r.surname);r.search=norm([r.surname,r.k,r.clan,r.f2,r.words,r.label,hint(r),...r.p.map(k=>place(k).c),...r.path,...N[r.h].s].join(' '))}
+for(const r of R){r.vals=r.str.filter(Boolean).length;r.famKey=surnameKey(r.surname);r.search=norm([r.surname,r.k,r.clan,r.ethnic,r.f2,r.words,r.label,hint(r),...r.p.map(k=>place(k).c),...r.path,...N[r.h].s].join(' '))}
 const rankH=h=>N[h].cnt;
-const matchesMain=r=>r.path.includes(branch)&&norm(query).split(' ').every(w=>{
+const matchesMain=r=>r.path.includes(branch)&&EthnicFilter.match(r)&&norm(query).split(' ').every(w=>{
  if(r.search.includes(w))return true;
  const key=surnameKey(w);return key.length>1&&r.famKey.includes(key)
 });
@@ -62,7 +62,7 @@ function distribution(rows,getLabel,onClick){
  return group(rows,getLabel).map(([name,items])=>btn(onClick,items[0].j,flag(items[0])+'<span class="grow">'+e(name)+'</span><b>'+items.length+'</b>','pathrow')).join('')
 }
 function sampleSheet(r){
- sheet([r.surname,r.h].filter(Boolean).join(' · '),`<div class="identity">${flag(r)}<strong>${e(r.f2)}</strong></div><div class="line">${btn('pin',r.h,'На древе','primary')}${hinfo(r.h)}${r.p.length?btn('locate',r.j,'На карте'):''}</div><div class="geoCard"><div><small>Тухум</small><b>${e(r.clan||'—')}</b></div><div><small>${r.move?"Переселение по анкете":"Село"}</small><b>${villageLinks(r)}</b></div><div><small>Общество</small><b>${placePair(r,'s')}</b></div></div>${r.vals?btn('a',r.j,'Сравнить STR','primary')+btn('rank',r.j,'Близкие STR')+'<details><summary>Маркеры STR · '+r.vals+'</summary><div class="markerGrid">'+H.map((h,i)=>'<div><small>'+e(h)+'</small><b>'+e(r.str[i]||'—')+'</b></div>').join('')+'</div></details>':'<p>STR не указаны</p>'}${geoActions(r)}${r.p.map(k=>btn('place',k,'<b>'+e(place(k).n)+'</b><small>'+(Community.enabled()?e(Community.ids(place(k).code).map(Community.label).join(' · ')):ptypes[precision(k)])+'</small>','pathrow')).join('')||(r.label?'<p>Координаты не определены</p>':'<p>Место не указано</p>')}${dated(r.h)}${pathList(r.h)}<p class="muted">Возраст относится ко всей ветви. Красный значок обозначает раздел проекта. География приведена по анкетам. Совпадение фамилий само по себе не подтверждает родство.</p>`)
+ sheet([r.surname,r.h].filter(Boolean).join(' · '),`<div class="identity">${flag(r)}<strong>${e(r.f2)}</strong></div><div class="line">${btn('pin',r.h,'На древе','primary')}${hinfo(r.h)}${r.p.length?btn('locate',r.j,'На карте'):''}</div><div class="geoCard"><div><small>Тухум</small><b>${e(r.clan||'—')}</b></div><div><small>${r.move?"Переселение по анкете":"Село"}</small><b>${villageLinks(r)}</b></div><div><small>Этноним</small><b>${e(r.ethnic||'—')}</b></div><div><small>Общество</small><b>${placePair(r,'s')}</b></div></div>${r.vals?btn('a',r.j,'Сравнить STR','primary')+btn('rank',r.j,'Близкие STR')+'<details><summary>Маркеры STR · '+r.vals+'</summary><div class="markerGrid">'+H.map((h,i)=>'<div><small>'+e(h)+'</small><b>'+e(r.str[i]||'—')+'</b></div>').join('')+'</div></details>':'<p>STR не указаны</p>'}<div class="socOrigin">${e(socBasis(r))}</div>${geoActions(r)}${r.p.map(k=>btn('place',k,'<b>'+e(place(k).n)+'</b><small>'+(Community.enabled()?e(Community.pin({p:place(k)}).map(Community.label).join(' · ')):ptypes[precision(k)])+'</small>','pathrow')).join('')||(r.label?'<p>Координаты не определены</p>':'<p>Место не указано</p>')}${dated(r.h)}${pathList(r.h)}<p class="muted">Возраст относится ко всей ветви. Красный значок обозначает раздел проекта. География приведена по анкетам. Совпадение фамилий само по себе не подтверждает родство.</p>`)
 }
 function surnameList(items){
  const groups=group(items.filter(r=>r.surname),r=>r.surname);
@@ -84,20 +84,21 @@ function listBranches(){
  <div class="ktable"><table><thead><tr><th>Субклад</th><th>Родитель</th><th>Возраст ветви</th><th>Датировка</th><th>Интервал</th><th>Образцы</th><th></th></tr></thead><tbody>${list.map(h=>`<tr><td>${hbtn(h)}</td><td>${N[h].p?btn('info',N[h].p,N[h].p,'bare'):'—'}</td><td>${age(h)}</td><td>${date(N[h].year)}</td><td>${interval(h)}</td><td>${active.filter(r=>r.path.includes(h)).length}</td><td>${hinfo(h)}</td></tr>`).join('')}</tbody></table></div></section>`
 }
 function roster(){
- const rows=group(active,r=>JSON.stringify([r.h,r.fl,r.geoKey,r.surname,r.clan,...r.p])).sort((a,b)=>sorted(a[1][0].surname||'￿',b[1][0].surname||'￿'));
- main.innerHTML=`<section class="kpage"><h1>Фамилии участников</h1><p><strong>${new Set(active.map(r=>r.surname).filter(Boolean)).size}</strong> вариантов фамилий · С фамилией <strong>${active.filter(r=>r.surname).length}</strong> из ${active.length}</p><p class="muted">Объединены только записи с одинаковыми фамилией, тухумом, субкладом, флагом и географией. Прочерк означает, что фамилия не опубликована.</p><div class="ktable"><table><thead><tr><th>Фамилия участника</th><th>Тухум</th><th>Село</th><th>Общество</th><th>Регион из анкеты</th><th>Субклад</th><th>Возраст ветви</th><th>Образцы</th></tr></thead><tbody>${rows.map(([,a])=>{const r=a[0];return `<tr><td>${btn('person',r.j,flag(r)+e(r.surname||'—'),'bare')}</td><td>${e(r.clan||'—')}</td><td>${villageLinks(r)}</td><td>${placePair(r,'s')}</td><td>${e(r.f2)}</td><td>${hbtn(r.h)}</td><td>${age(r.h)}</td><td>${a.length}</td></tr>`}).join('')}</tbody></table></div></section>`
+ const rows=group(active,r=>JSON.stringify([r.h,r.fl,r.geoKey,r.surname,r.clan,r.ethnic,...r.p])).sort((a,b)=>sorted(a[1][0].surname||'￿',b[1][0].surname||'￿'));
+ main.innerHTML=`<section class="kpage"><h1>Фамилии участников</h1>${EthnicFilter.select()}<p><strong>${new Set(active.map(r=>r.surname).filter(Boolean)).size}</strong> вариантов фамилий · С фамилией <strong>${active.filter(r=>r.surname).length}</strong> из ${active.length}</p><p class="muted">Объединены только записи с одинаковыми фамилией, тухумом, этнонимом, субкладом, флагом и географией. Этноним указан отдельно по анкете. Andi-Avar означает Andi в аварском разделе проекта. Прочерк означает отсутствие открытых сведений.</p><div class="ktable"><table><thead><tr><th>Фамилия участника</th><th>Тухум</th><th>Село</th><th>Общество</th><th>Этноним</th><th>Регион из анкеты</th><th>Субклад</th><th>Возраст ветви</th><th>Образцы</th></tr></thead><tbody>${rows.map(([,a])=>{const r=a[0];return `<tr><td>${btn('person',r.j,flag(r)+e(r.surname||'—'),'bare')}</td><td>${e(r.clan||'—')}</td><td>${villageLinks(r)}</td><td>${placePair(r,'s')}</td><td>${e(r.ethnic||'—')}</td><td>${e(r.f2)}</td><td>${hbtn(r.h)}</td><td>${age(r.h)}</td><td>${a.length}</td></tr>`}).join('')}</tbody></table></div></section>`
 }
 function mapPage(){
  mapRows=active;
  mapPins=active.flatMap(r=>r.p.map(k=>({r,k,key:k,p:place(k),q:precision(k)})));
+ mapPins=Community.focusPins(mapPins);
  const spots=group(mapPins,x=>x.key);
  allLinks=net(mapPins);
  main.innerHTML=`<div class="globe"><canvas id="earth" tabindex="0" aria-label="Карта Дагестана. Плюс и минус меняют масштаб, стрелки перемещают карту, Home показывает выборку."></canvas>${Atlas.ui()}${Relief3D.tools()}</div>
  <aside class="locations">${Community.legend()}<div class="mapHead"><div class="eyebrow">${branch} · ${qty(spots.length,'точка','точки','точек')}</div>
  <h2>География ветви</h2><div class="line">${btn('wires','',connect==='off'?'Показать связи':'Скрыть связи','quiet')}${btn('help','','Легенда','bare')}</div>
  ${movementButtons(mapRows)}<small>Без точки · ${active.filter(r=>!r.p.length).length}. Один образец может иметь несколько мест.</small></div>
- <div class="pins">${spots.map(([k,a])=>btn('place',k,'<i class="geoDot" style="background:'+(Community.enabled()?Community.color(Community.ids(place(k).code)[0]):pointColors[precision(k)])+'"></i><span class="grow">'+e(place(k).n)+'<small>'+(Community.enabled()?e(Community.ids(place(k).code).map(Community.label).join(' · ')):ptypes[precision(k)])+'</small></span><b>'+a.length+'</b>','sample')).join('')}</div></aside>`;
- globe()
+ <div class="pins">${spots.map(([k,a])=>btn('place',k,'<i class="geoDot" style="background:'+(Community.enabled()?Community.color(Community.pin(a[0])[0]):pointColors[precision(k)])+'"></i><span class="grow">'+e(place(k).n)+'<small>'+(Community.enabled()?e(Community.pin({p:place(k)}).map(Community.label).join(' · ')):ptypes[precision(k)])+'</small></span><b>'+a.length+'</b>','sample')).join('')}</div></aside>`;
+ Community.install();globe()
 }
 function placeSheet(k){
  if(place(k)?.code)return openGeo(place(k).code);

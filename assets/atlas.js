@@ -61,7 +61,7 @@ const Atlas=(()=>{
  }
  function frame(rows,force=false){
   if(!flat)return false;
-  const keys=[...new Set(rows.flatMap(r=>r.p))],points=keys.map(place).filter(Boolean);
+  const keys=Community.bounds([...new Set(rows.flatMap(r=>r.p))]),points=keys.map(place).filter(Boolean);
   const target=keys.find(k=>place(k)?.code===GeoPicker.selectedVillage());
   mapFocus='';
   if(!force&&target){point(place(target),target);return true}
